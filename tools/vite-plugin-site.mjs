@@ -12,6 +12,14 @@ const VID = /\.(mp4|webm)$/i;
 const USLI_SLUG = "nasa-student-launch";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+// Visible prose: escaped, then typographic quotes and a no-break space between a number and its unit. Applied at
+// render time only, so content/*.json stays verbatim and tools/verify_content.mjs keeps checking the real strings.
+const txt = (s) => esc(s)
+  .replace(/(\w)'(?=\w)/g, "$1\u2019").replace(/(\w)'(?=[\s.,;:)]|$)/g, "$1\u2019")
+  .replace(/&quot;([^&]+?)&quot;/g, "\u201c$1\u201d")
+  .replace(/(\d) (?=(?:in|ft|s|min|hr|mL|g|psi)\b)/g, "$1\u00a0");
+// Spoken only: what a link opening a new tab will do.
+const NEW_TAB = '<span class="visually-hidden"> (opens in a new tab)</span>';
 const titleCase = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // Attribution line: plain text, or {label, title, titleUrl, author, authorUrl, license, licenseUrl, changes}.
 const creditHTML = (c) => {
@@ -170,9 +178,9 @@ export default function sitePlugin() {
           <button type="button" class="usli__button" data-usli-restart>Restart</button>
           <p class="usli__readout" aria-hidden="true"><span data-r-time>T+ 0.0 s</span><span data-r-alt>Altitude 0 ft</span><span data-r-phase>On the pad</span></p>
         </div>
-        <p class="usli__note">Illustrative, path not to scale. Based on the team's OpenRocket simulation of the PDR design.</p>
+        <p class="usli__note">Illustrative, path not to scale. Based on the team’s OpenRocket simulation of the PDR design.</p>
         <div class="visually-hidden" id="usli-sequence" data-usli-sequence>
-          <h5>Launch and recovery sequence, from the team's OpenRocket simulation (draft PDR values)</h5>
+          <h5>Launch and recovery sequence, from the team’s OpenRocket simulation (draft PDR values)</h5>
           <ol>${steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
           <p>The path is not to scale. Shock cords and parachute lines are drawn at ${f.scene.cordScale} of their real length; the tube, fin and canopy diameters at ${f.stylization.diameterScale} times real.</p>
         </div>
@@ -189,11 +197,11 @@ export default function sitePlugin() {
     const layout = scene ? "scene" : models.length ? "model" : media.length ? "gallery" : "text";
     const cardSecs = p.sections.filter((s) => s.inCard);
     const moreSecs = p.sections.filter((s) => !s.inCard);
-    const sec = (s) => `<section class="prose"><h4 class="label">${esc(s.heading)}</h4>${s.paragraphs.map((t) => `<p>${esc(t)}</p>`).join("")}</section>`;
+    const sec = (s) => `<section class="prose"><h4 class="label">${txt(s.heading)}</h4>${s.paragraphs.map((t) => `<p>${txt(t)}</p>`).join("")}</section>`;
     const facts = [
       ["Role", p.role], p.org ? ["Org", p.org] : null, p.timeline ? ["Timeline", p.timeline] : null, ["Tools", p.tools.join(", ")],
-    ].filter(Boolean).map(([k, v]) => `<div class="facts__row"><dt class="label">${k}</dt><dd>${esc(v)}</dd></div>`).join("");
-    const chips = p.numbers.length ? `<ul class="chips" aria-label="Numbers">${p.numbers.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : "";
+    ].filter(Boolean).map(([k, v]) => `<div class="facts__row"><dt class="label">${k}</dt><dd>${txt(v)}</dd></div>`).join("");
+    const chips = p.numbers.length ? `<ul class="chips" aria-label="Numbers">${p.numbers.map((n) => `<li>${txt(n)}</li>`).join("")}</ul>` : "";
 
     let mediaCol = "";
     if (layout === "model") {
@@ -211,7 +219,7 @@ export default function sitePlugin() {
     }
     const galleryRow = layout === "model" && media.length ? `<div class="project__gallery gallery" data-count="${media.length}">${media.map((m) => figure(m, false)).join("")}</div>` : "";
     const toggle = moreSecs.length
-      ? `<button type="button" class="project__toggle" data-toggle aria-expanded="false" aria-controls="more-${p.slug}" hidden><span data-toggle-label>Read the full write-up</span><span aria-hidden="true" class="project__toggle-glyph">+</span></button>`
+      ? `<button type="button" class="project__toggle" data-toggle aria-expanded="false" aria-controls="more-${p.slug}" hidden><span data-toggle-label>Read the full write-up</span><span class="visually-hidden">: ${esc(p.title)}</span><span aria-hidden="true" class="project__toggle-glyph">+</span></button>`
       : "";
     const more = moreSecs.length ? `<div class="project__more" id="more-${p.slug}" data-more>${moreSecs.map(sec).join("")}</div>` : "";
 
@@ -279,10 +287,21 @@ export default function sitePlugin() {
     return `<picture class="hero__picture">${sources}<img class="hero__poster" src="${url(poster.src)}" width="${wide.width}" height="${wide.height}" alt="${esc(poster.alt)}" fetchpriority="high" decoding="async"></picture>`;
   }
 
+  // Structured data: only facts already on the page (name, school from the description, profile links).
+  const personLD = (site) => JSON.stringify({
+    "@context": "https://schema.org", "@type": "ProfilePage", url: site.url,
+    mainEntity: {
+      "@type": "Person", name: site.name, url: site.url, description: site.description,
+      affiliation: { "@type": "CollegeOrUniversity", name: "Stevens Institute of Technology" },
+      sameAs: site.contact.rows.filter((r) => /^(LinkedIn|GitHub)$/.test(r.label)).map((r) => r.href),
+    },
+  }).replace(/</g, "\\u003c");
+
   function bodyHTML(site, projects, assets) {
     const h = site.hero;
-    const btn = (b) => `<a class="button ${b.primary ? "button--primary" : "button--ghost"}" href="${esc(b.href)}"${b.external ? ' target="_blank" rel="noopener"' : ""}>${esc(b.label)} <span aria-hidden="true">${b.glyph}</span></a>`;
-    const head = (n, s, id) => `<header class="section__head container grid" data-reveal><p class="label section__eyebrow"><span>${n}</span> / ${esc(s.eyebrow)}</p><h2 class="section__title" id="${id}">${esc(s.heading)}</h2></header>`;
+    const btn = (b) => `<a class="button ${b.primary ? "button--primary" : "button--ghost"}" href="${esc(b.href)}"${b.external ? ' target="_blank" rel="noopener"' : ""}>${esc(b.label)} <span class="button__glyph" aria-hidden="true">${b.glyph}</span>${b.external ? NEW_TAB : ""}</a>`;
+    // No numbered eyebrow here: it repeated the heading and clashed with the project numbers (01 to 06).
+    const head = (s, id) => `<header class="section__head container" data-reveal><h2 class="section__title" id="${id}">${txt(s.heading)}</h2></header>`;
     return `
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
@@ -294,44 +313,41 @@ export default function sitePlugin() {
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title" data-hero>
       <div class="container hero__grid">
-        <p class="label hero__eyebrow" data-intro><span>01</span> / ${esc(h.eyebrow)}</p>
         <h1 class="hero__title" id="hero-title" data-intro>${esc(site.name)}</h1>
         <div class="hero__copy" data-intro>
-          <p class="hero__lede">${esc(h.lede)}</p>
+          <p class="hero__lede">${txt(h.lede)}</p>
           <div class="button-row">${h.buttons.map(btn).join("")}</div>
         </div>
+        <dl class="specs" data-intro>${h.specs.map((s) => `<div class="specs__row"><dt class="label">${esc(s.label)}</dt><dd>${s.values.map((v) => `<span class="specs__line">${esc(v)}</span>`).join("")}</dd></div>`).join("")}</dl>
         <div class="hero__frame" data-hero-stage>${heroPoster(h.poster)}</div>
-        <div class="hero__meta">
-          <dl class="specs" data-intro>${h.specs.map((s) => `<div class="specs__row"><dt class="label">${esc(s.label)}</dt><dd>${s.values.map((v) => `<span class="specs__line">${esc(v)}</span>`).join("")}</dd></div>`).join("")}</dl>
-          <p class="hero__credit">${creditHTML(h.poster.credit)}</p>
-        </div>
+        <p class="hero__credit">${creditHTML(h.poster.credit)}</p>
       </div>
     </section>
 
     <section class="section" id="projects" aria-labelledby="projects-title">
-      ${head("02", site.projects, "projects-title")}
+      ${head(site.projects, "projects-title")}
       <ol class="project-list">${projects.map((p, i) => projectHTML(p, i, assets)).join("")}</ol>
     </section>
 
     <section class="section" id="next" aria-labelledby="next-title">
-      ${head("03", site.next, "next-title")}
-      <div class="container grid"><ul class="next-list">${site.next.cards.map((c) => `<li class="next-card" data-reveal><p class="label next-card__tag">${esc(c.tag)}${c.date ? ` / ${esc(c.date)}` : ""}</p><h3 class="next-card__title">${esc(c.title)}</h3>${c.text ? `<p class="next-card__text">${esc(c.text)}</p>` : ""}</li>`).join("")}</ul></div>
+      ${head(site.next, "next-title")}
+      <div class="container grid"><ul class="next-list">${site.next.cards.map((c) => `<li class="next-card" data-reveal><p class="label next-card__tag">${esc(c.tag)}${c.date ? ` / ${esc(c.date)}` : ""}</p><h3 class="next-card__title">${esc(c.title)}</h3>${c.text ? `<p class="next-card__text">${txt(c.text)}</p>` : ""}</li>`).join("")}</ul></div>
     </section>
 
     <section class="section" id="about" aria-labelledby="about-title">
-      ${head("04", site.about, "about-title")}
-      <div class="container grid"><dl class="rows" data-reveal>${site.about.rows.map((r) => `<div class="rows__row"><dt class="label">${esc(r.label)}</dt><dd>${r.items.length > 3 ? `<ul class="chips">${r.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : r.items.map((x) => `<p>${esc(x)}</p>`).join("")}</dd></div>`).join("")}</dl></div>
+      ${head(site.about, "about-title")}
+      <div class="container grid"><dl class="rows" data-reveal>${site.about.rows.map((r) => `<div class="rows__row"><dt class="label">${esc(r.label)}</dt><dd>${r.items.length > 3 ? `<ul class="chips">${r.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : r.items.map((x) => `<p>${txt(x)}</p>`).join("")}</dd></div>`).join("")}</dl></div>
     </section>
 
     <section class="section" id="contact" aria-labelledby="contact-title">
-      ${head("05", site.contact, "contact-title")}
-      <div class="container grid"><dl class="rows" data-reveal>${site.contact.rows.map((r) => `<div class="rows__row"><dt class="label">${esc(r.label)}</dt><dd><a class="link" href="${esc(r.href)}"${r.external ? ' target="_blank" rel="noopener"' : ""}>${esc(r.text)}${r.external ? ' <span aria-hidden="true">↗</span>' : ""}</a></dd></div>`).join("")}</dl></div>
+      ${head(site.contact, "contact-title")}
+      <div class="container grid"><dl class="rows" data-reveal>${site.contact.rows.map((r) => `<div class="rows__row"><dt class="label">${esc(r.label)}</dt><dd><a class="link" href="${esc(r.href)}"${r.external ? ' target="_blank" rel="noopener"' : ""}><span class="visually-hidden">${esc(r.label)}: </span>${esc(r.text)}${r.external ? ` <span aria-hidden="true">↗</span>${NEW_TAB}` : ""}</a></dd></div>`).join("")}</dl></div>
     </section>
   </main>
   <footer class="site-footer">
     <div class="container site-footer__inner">
       <p>${esc(site.footer.left)}</p>
-      <p>${esc(site.footer.right)} · <a class="link" href="${esc(site.footer.sourceHref)}" target="_blank" rel="noopener">${esc(site.footer.sourceLabel)} <span aria-hidden="true">↗</span></a></p>
+      <p>${esc(site.footer.right)} · <a class="link" href="${esc(site.footer.sourceHref)}" target="_blank" rel="noopener">${esc(site.footer.sourceLabel)} <span aria-hidden="true">↗</span>${NEW_TAB}</a></p>
     </div>
   </footer>`;
   }
@@ -341,7 +357,7 @@ export default function sitePlugin() {
     configResolved(c) { root = c.root; base = c.base.endsWith("/") ? c.base : c.base + "/"; },
     transformIndexHtml: {
       order: "post",
-      handler(html) {
+      handler(html, ctx) {
         const site = read("content/site.json");
         const { projects } = read("content/projects.json");
         const mediaMeta = existsSync(resolve(root, "content/media.json")) ? read("content/media.json") : {};
@@ -349,7 +365,11 @@ export default function sitePlugin() {
         assets.flight = existsSync(resolve(root, "content/usli-flight.json")) ? read("content/usli-flight.json") : null;
         const schematic = resolve(root, "images", USLI_SLUG, "usli-schematic.svg");
         assets.schematic = existsSync(schematic) ? readFileSync(schematic, "utf8") : null;
+        // The sans face draws every heading and the first paint, so it is fetched with the CSS instead of after it.
+        const font = Object.keys(ctx.bundle || {}).find((f) => /archivo-latin-wght-normal.*\.woff2$/.test(f));
+        const preload = font ? `<link rel="preload" href="${url(font)}" as="font" type="font/woff2" crossorigin>` : "";
         return html
+          .replace("<!--HEAD_EXTRA-->", `${preload}<script type="application/ld+json">${personLD(site)}</script>`)
           .replace(/%TITLE%/g, esc(site.title))
           .replace(/%DESCRIPTION%/g, esc(site.description))
           .replace(/%OG_DESCRIPTION%/g, esc(site.ogDescription))

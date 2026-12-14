@@ -2,6 +2,7 @@
 
 /* ---------- Header ---------- */
 .site-header { position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--header-h); background: var(--color-bg); }
+.site-header[data-scrolled] { box-shadow: 0 1px 0 var(--color-rule); }
 .site-header__inner { height: 100%; display: flex; align-items: center; justify-content: space-between; }
 .site-header__name { font-weight: 700; letter-spacing: -0.01em; min-height: var(--tap); display: inline-flex; align-items: center; }
 .nav { display: flex; gap: var(--sp-1); }
@@ -20,15 +21,24 @@
   display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 3rem; padding-inline: var(--sp-3);
   font-weight: 600; border-radius: var(--radius); transition: transform var(--dur-1) var(--ease);
 }
-.button:hover { transform: translate3d(0, -2px, 0); }
+/* Press feedback for every button, hover only where a real hover exists (a tap would leave it stuck on). */
+@media (prefers-reduced-motion: no-preference) {
+  .button:active, .usli__button:active, .viewer__tab:active { transform: scale(0.97); }
+  .project__toggle:active { transform: scale(0.99); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .button:hover:not(:active), .usli__button:hover:not(:active) { transform: translate3d(0, -2px, 0); }
+}
 .button--primary { background: var(--color-accent); color: var(--color-accent-ink); }
 .button--ghost { background: var(--color-surface-2); color: var(--color-ink); }
 .link { text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
 .link:hover { color: var(--color-accent); }
+/* Stand-alone links get a 44 px target without moving the layout. */
+.rows__row .link, .site-footer .link { display: inline-block; padding-block: 0.75rem; margin-block: -0.75rem; }
 
 /* ---------- Hero ----------
    One scene on the page background: text in front on the left, the engine zone (.hero__frame) on the
-   right bleeding past the viewport edge, specs and the model credit on a bottom meta row.
+   right bleeding past the viewport edge, specs under the buttons, the model credit at the bottom right.
    The zone has no fill and no edge; the canvas inside it is transparent. */
 .hero {
   --hero-bleed: 18vw;
@@ -38,9 +48,9 @@
   padding-top: calc(var(--header-h) + var(--sp-5)); padding-bottom: var(--sp-4);
 }
 .hero__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); }
-.hero__eyebrow, .hero__title, .hero__copy, .hero__meta { position: relative; z-index: 1; grid-column: 1 / -1; }
-.hero__eyebrow span, .section__eyebrow span, .project__index span { color: var(--color-accent); }
-.hero__title { font-size: var(--text-h1); line-height: 0.92; font-weight: 760; letter-spacing: -0.04em; margin-block: var(--sp-2) var(--sp-4); }
+.hero__title, .hero__copy, .specs, .hero__credit { position: relative; z-index: 1; grid-column: 1 / -1; }
+.project__index span { color: var(--color-accent); }
+.hero__title { font-size: var(--text-h1); line-height: 0.92; font-weight: 760; letter-spacing: -0.04em; margin-block: 0 var(--sp-4); }
 .hero__lede { font-size: var(--text-lede); line-height: 1.4; max-width: 34ch; }
 
 /* Engine zone. Mobile and tablet: between the headline and the copy, tucked up beside the second
@@ -56,7 +66,8 @@
 @media (max-width: 899px) {
   .hero__frame { order: 1; }
   .hero__copy { order: 2; }
-  .hero__meta { order: 3; }
+  .specs { order: 3; }
+  .hero__credit { order: 4; }
 }
 .hero__picture, .hero__poster { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero__poster { object-fit: cover; transition: opacity var(--dur-3) var(--ease); }
@@ -70,15 +81,14 @@
 /* The poster leaves only after the canvas is fully in, so the crossfade never dips. */
 .hero__frame[data-state="ready"] .hero__poster { opacity: 0; transition-delay: var(--dur-3); }
 
-/* Bottom meta row: specs on the left, the model credit right-aligned. */
-.hero__meta { display: grid; gap: var(--sp-3); margin-top: var(--sp-3); }
-.specs { display: grid; gap: 0 var(--col-gap); }
-.specs__row { padding-block: var(--sp-2); border-top: 1px solid var(--color-rule); }
-.specs__row dd { margin-top: 4px; }
-.specs__line { display: block; }
+/* Specs: the same label and value rows as a project's facts, internship goal first. */
+.specs { margin-top: var(--sp-4); }
+.specs__row { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--sp-2); align-items: baseline; padding-block: var(--sp-1); border-top: 1px solid var(--color-rule); }
+.specs__line { display: block; line-height: 1.4; }
+.specs__line + .specs__line { margin-top: 0.25rem; }
 /* Model credit (CC BY): small mono, mid-grey at 80% (5.4:1 on --color-bg), underline only on hover and focus. */
 .hero__credit {
-  justify-self: end; text-align: right; max-width: 40ch;
+  justify-self: end; text-align: right; max-width: 40ch; margin-top: var(--sp-3);
   font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 400; line-height: 1.5;
   color: var(--color-ink-muted); opacity: 0.8;
 }
@@ -87,28 +97,33 @@
 
 @media (min-width: 900px) {
   .hero { --hero-bleed: 10vw; }
-  .hero__copy { grid-column: 1 / span 5; grid-row: 3; align-self: start; }
-  /* Engine zone: columns 6 to 12 plus the bleed, beside the copy, tucked up under the headline. */
+  /* Rows: headline, copy, specs, then a flexible row that takes whatever height the engine zone adds. */
+  .hero__grid { grid-template-rows: auto auto auto 1fr; }
+  .hero__copy { grid-column: 1 / span 5; grid-row: 2; }
+  .specs { grid-column: 1 / span 5; grid-row: 3; }
+  /* Engine zone: columns 6 to 12 plus the bleed, beside the copy and specs, tucked up under the headline. */
   .hero__frame {
-    grid-column: 6 / -1; grid-row: 3; aspect-ratio: 1.5;
+    grid-column: 6 / -1; grid-row: 2 / -1; aspect-ratio: 1.5; align-self: start;
     margin-inline: 0 calc(-1 * (var(--hero-edge) + var(--hero-bleed)));
-    /* tucked under the headline, and the meta row overlaps its faint lower part */
-    margin-block: calc(-1 * var(--sp-3)) calc(-1 * var(--sp-6));
+    margin-block: calc(-1 * var(--sp-3)) 0;
   }
-  .hero__meta { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; margin-top: 0; }
-  .specs { grid-column: 1 / span 6; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .hero__credit { grid-column: 9 / -1; padding-bottom: var(--sp-2); }
+  .hero__credit { grid-column: 9 / -1; grid-row: 4; align-self: end; }
+}
+
+/* Small laptop: the text column is narrow, so the two buttons tighten up to stay on one row. */
+@media (min-width: 960px) and (max-width: 1199px) {
+  .hero .button-row { gap: var(--sp-1); }
+  .hero .button { padding-inline: var(--sp-2); }
 }
 
 /* ---------- Sections ---------- */
-.section { padding-block: var(--sp-7); }
-.section__head { margin-bottom: var(--sp-6); row-gap: var(--sp-2); }
-.section__eyebrow, .section__title { grid-column: 1 / -1; }
+.section { padding-block: var(--section-pad); }
+.section__head { margin-bottom: var(--sp-5); }
 .section__title { font-size: var(--text-h2); line-height: 1; font-weight: 720; letter-spacing: -0.03em; }
 #projects { padding-bottom: 0; }
 
 /* ---------- Projects ---------- */
-.project { padding-block: var(--sp-7); border-top: 1px solid var(--color-rule); }
+.project { padding-block: var(--section-pad); border-top: 1px solid var(--color-rule); }
 .project__head { row-gap: var(--sp-2); margin-bottom: var(--sp-5); }
 .project__index, .project__title { grid-column: 1 / -1; }
 .project__title { font-size: var(--text-h3); line-height: 1; font-weight: 720; letter-spacing: -0.03em; }
@@ -117,11 +132,12 @@
 .project__lede { font-size: var(--text-lede); line-height: 1.4; font-weight: 520; max-width: 40ch; }
 
 .facts { margin-top: var(--sp-4); }
-.facts__row { display: grid; grid-template-columns: 6.5rem 1fr; gap: var(--sp-2); padding-block: var(--sp-1); border-top: 1px solid var(--color-rule); }
-.facts__row dt { padding-top: 0.2rem; }
+.facts__row { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--sp-2); align-items: baseline; padding-block: var(--sp-1); border-top: 1px solid var(--color-rule); }
 
 .chips { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-top: var(--sp-3); }
 .chips li { background: var(--color-surface-2); padding: 6px var(--sp-2); border-radius: var(--radius); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; }
+/* The content files keep the source's lower case; the list reads as a list when every item starts the same way. */
+.chips li::first-letter, .rows__row dd p::first-letter { text-transform: uppercase; }
 
 .prose { margin-top: var(--sp-4); max-width: var(--measure); }
 .prose .label { margin-bottom: var(--sp-1); color: var(--color-accent); }
@@ -130,15 +146,19 @@
 .project__toggle {
   display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 3.5rem; margin-top: var(--sp-4);
   padding-inline: var(--sp-3); background: var(--color-surface-2); border-radius: var(--radius); font-weight: 600; text-align: left;
+  position: relative; transition: transform var(--dur-1) var(--ease);
 }
-.project__toggle:hover .project__toggle-glyph { transform: rotate(90deg); }
+@media (hover: hover) {
+  .project__toggle:hover, .usli__parts-sum:hover, .viewer__tab[aria-pressed="false"]:hover { background: var(--color-rule); }
+}
 .project__toggle[aria-expanded="true"] .project__toggle-glyph { transform: rotate(45deg); }
-.project__toggle-glyph { font-family: var(--font-mono); font-size: 1.5rem; line-height: 1; transition: transform var(--dur-2) var(--ease); }
+.project__toggle-glyph { font-family: var(--font-mono); font-size: 1.5rem; line-height: 1; transition: transform var(--dur-1) var(--ease); }
 .project__toggle[hidden] { display: none; }
 .project__more[hidden] { display: none; }
 
 @media (min-width: 900px) {
-  .project__index { grid-column: 1 / span 2; padding-top: 0.9rem; }
+  .project__head { align-items: baseline; }
+  .project__index { grid-column: 1 / span 2; }
   .project__title { grid-column: 3 / span 10; }
   .project[data-layout="model"] .project__media { grid-column: 1 / span 7; }
   .project[data-layout="model"] .project__body { grid-column: 8 / span 5; padding-left: var(--sp-3); }
@@ -160,11 +180,17 @@
 .viewer[data-state="ready"] .viewer__status, .viewer[data-state="idle"] .viewer__status { display: none; }
 .viewer__ui { position: absolute; inset: auto var(--sp-2) var(--sp-2) var(--sp-2); display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-2); pointer-events: none; }
 .viewer__hint { white-space: nowrap; }
-.viewer[data-state="fallback"] .viewer__hint { display: none; }
-.viewer__tabs { display: flex; gap: 4px; pointer-events: auto; }
+.viewer:not([data-state="ready"]) .viewer__hint { display: none; } /* no hint until there is something to drag */
+.viewer__tabs { display: flex; gap: 4px; margin-left: auto; pointer-events: auto; }
+/* Phone: the hint moves to the top corner, so the tabs have the whole bottom row and never clip. */
+@media (max-width: 479px) {
+  .viewer__ui { top: var(--sp-2); }
+  .viewer__hint { position: absolute; left: 0; top: 0; }
+}
 .viewer__tab {
   min-height: var(--tap); padding-inline: var(--sp-2); background: var(--color-surface-2); border-radius: var(--radius);
   font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+  transition: transform var(--dur-1) var(--ease);
 }
 .viewer__tab[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-ink); }
 
@@ -180,9 +206,9 @@
 }
 .figure { min-width: 0; }
 .figure--wide { grid-column: 1 / -1; }
-.figure__frame { background: var(--color-surface); border-radius: var(--radius); overflow: hidden; }
+.figure__frame { background: var(--color-surface); border-radius: var(--radius); overflow: hidden; outline: 1px solid rgb(255 255 255 / 0.1); outline-offset: -1px; } /* one edge for photos and renders alike */
 .figure__frame img { width: 100%; }
-.figure__frame video { width: auto; max-width: 100%; max-height: 34rem; margin-inline: auto; }
+.figure__frame video { width: 100%; }
 .figure figcaption { margin-top: var(--sp-1); font-family: var(--font-mono); font-size: var(--text-label); color: var(--color-ink-muted); }
 
 /* ---------- Next, About, Contact ---------- */
@@ -198,7 +224,8 @@
 .rows__row .chips { margin-top: 0; }
 @media (min-width: 900px) {
   .rows__row { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); }
-  .rows__row dt { grid-column: 1 / span 3; padding-top: 0.2rem; }
+  .rows__row { align-items: baseline; }
+  .rows__row dt { grid-column: 1 / span 3; }
   .rows__row dd { grid-column: 4 / span 9; }
 }
 
@@ -207,7 +234,7 @@
 .site-footer__inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-1) var(--sp-4); }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition-duration: 0.001ms !important; }
+  *, *::before, *::after { transition-duration: 0.001ms !important; }
 }
 
 
@@ -291,7 +318,6 @@
   font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
   transition: transform var(--dur-1) var(--ease);
 }
-.usli__button:hover { transform: translate3d(0, -2px, 0); }
 .usli__button[data-usli-toggle] { min-width: 6rem; } /* Play and Pause keep one width */
 /* Play is the one accent button, so the player reads as something to press; while playing the same button is neutral (Pause). */
 .usli__button[data-usli-toggle] { background: var(--color-accent); color: var(--color-accent-ink); }

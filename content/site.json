@@ -1,6 +1,7 @@
 {
   "name": "Charles Thorn",
   "title": "Charles Thorn · Mechanical Engineering Portfolio",
+  "url": "https://aftermaxth.github.io/portfolio/",
   "description": "Charles Thorn, mechanical engineering student at Stevens Institute of Technology, seeking Summer 2027 internships in propulsion, thermal, structures and vehicle systems.",
   "ogDescription": "Research prototyping, an autonomous robot finalist, embedded systems, and what I'm building next toward supersonic propulsion.",
   "nav": [
@@ -10,16 +11,15 @@
     { "label": "Contact", "href": "#contact" }
   ],
   "hero": {
-    "eyebrow": "Intro",
     "lede": "Mechanical engineering at Stevens. I design, build, and integrate hardware, and I analyze how each component affects overall system performance. I lead and coordinate project work across teams.",
     "buttons": [
       { "label": "View projects", "href": "#projects", "primary": true, "glyph": "→" },
       { "label": "Resume (PDF)", "href": "assets/resume/Thorn_Charles_Resume.pdf", "external": true, "glyph": "↗" }
     ],
     "specs": [
+      { "label": "Seeking", "values": ["Summer 2027 internship"], "origin": "existing hero copy" },
       { "label": "Degree", "values": ["Bachelor of Engineering, Mechanical Engineering", "Minor in Aerospace Engineering"], "origin": "resume docx, Education" },
-      { "label": "Expected", "values": ["May 2029"], "origin": "resume docx, Education" },
-      { "label": "Seeking", "values": ["Summer 2027 internship"], "origin": "existing hero copy" }
+      { "label": "Expected", "values": ["May 2029"], "origin": "resume docx, Education" }
     ],
     "poster": {
       "src": "images/hero/engine-render.webp",
@@ -35,16 +35,14 @@
       }
     }
   },
-  "projects": { "eyebrow": "Projects", "heading": "Selected work" },
+  "projects": { "heading": "Selected work" },
   "next": {
-    "eyebrow": "Next",
     "heading": "What I'm building next",
     "cards": [
       { "tag": "Exploring", "title": "Small combustion engine (side project)", "text": "Winter 2027. Design not started. Open between a plastic print with a water-cooled setup to keep it from melting, or metal, either printed by an outside company or machined by hand.", "origin": "live: old site Next card, Charles asked for it 2026-11-02; word combustion added by Charles" }
     ]
   },
   "about": {
-    "eyebrow": "About",
     "heading": "About",
     "rows": [
       { "label": "Education", "items": ["Stevens ME, Class of 2029, GPA 3.5"], "fromSource": true },
@@ -55,7 +53,6 @@
     ]
   },
   "contact": {
-    "eyebrow": "Contact",
     "heading": "Contact",
     "rows": [
       { "label": "Email", "text": "cthorn@stevens.edu", "href": "mailto:cthorn@stevens.edu" },

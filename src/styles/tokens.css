@@ -20,7 +20,7 @@
   --text-label: 0.8125rem;
   --text-body: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
   --text-lede: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
-  --text-h3: clamp(2rem, 1.2rem + 3.4vw, 4.5rem);
+  --text-h3: clamp(1.75rem, 1.2rem + 2.3vw, 3.25rem); /* one clear step under h2 */
   --text-h2: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem);
   --text-h1: clamp(3.5rem, 1rem + 12vw, 11rem);
 
@@ -33,6 +33,7 @@
   --sp-6: 4rem;
   --sp-7: 6rem;
   --sp-8: 8rem;
+  --section-pad: var(--sp-6);
 
   /* Layout: 12 columns */
   --container: 80rem;
@@ -51,7 +52,7 @@
 }
 
 @media (min-width: 640px) {
-  :root { --gutter: var(--sp-3); --col-gap: var(--sp-3); }
+  :root { --gutter: var(--sp-3); --col-gap: var(--sp-3); --section-pad: var(--sp-7); }
 }
 @media (min-width: 1024px) {
   :root { --gutter: var(--sp-4); }
