@@ -187,12 +187,13 @@ try {
     // ---- Hero text over the live canvas (plume glow can sit behind the copy) ----
     // Hide the hero text, screenshot, and read the pixels where each text line was. The worst case
     // is the brightest 2 percent of those pixels (a moving plume peaks above the average).
-    for (const where of ["top of page", "hero meta row"]) {
-    await evaluate(where === "top of page" ? "window.scrollTo(0, 0)" : `window.scrollTo(0, Math.max(0, document.querySelector(".hero__meta, .hero__credit").getBoundingClientRect().bottom + scrollY - innerHeight + 16))`);
+    for (const where of ["top of page", "hero bottom"]) {
+    await evaluate(where === "top of page" ? "window.scrollTo(0, 0)" : `window.scrollTo(0, Math.max(0, document.querySelector(".hero__credit").getBoundingClientRect().bottom + scrollY - innerHeight + 16))`);
     await sleep(800);
     const lines = await evaluate(`(() => {
       ${PAGE_HELPERS}
       const out = [];
+      const headerBottom = document.querySelector(".site-header").getBoundingClientRect().bottom;
       const walker = document.createTreeWalker(document.querySelector(".hero"), NodeFilter.SHOW_TEXT);
       for (let t = walker.nextNode(); t; t = walker.nextNode()) {
         if (!t.nodeValue.trim()) continue;
@@ -202,8 +203,10 @@ try {
         const fg = parse(cs.color);
         let op = 1; for (let n = el; n; n = n.parentElement) op *= parseFloat(getComputedStyle(n).opacity);
         for (const r of range.getClientRects()) {
-          if (r.width < 2 || r.bottom < 0 || r.top > innerHeight) continue;
-          out.push({ x: r.left, y: r.top, w: r.width, h: r.height, fg: [fg[0], fg[1], fg[2], fg[3] * op], size: parseFloat(cs.fontSize), label: t.nodeValue.trim().slice(0, 24) });
+          // Text behind the opaque fixed header is not readable text: measure only the part below it.
+          const top = Math.max(r.top, headerBottom);
+          if (r.width < 2 || r.bottom - top < 2 || r.top > innerHeight) continue;
+          out.push({ x: r.left, y: top, w: r.width, h: r.bottom - top, fg: [fg[0], fg[1], fg[2], fg[3] * op], size: parseFloat(cs.fontSize), label: t.nodeValue.trim().slice(0, 24) });
         }
       }
       return out;

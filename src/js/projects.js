@@ -30,7 +30,7 @@ export function initProjects() {
   const mount = async (root) => {
     const status = root.querySelector(".viewer__status");
     root.dataset.state = "loading";
-    status.textContent = "Loading model";
+    status.textContent = "Loading model…";
     try {
       const { createViewer } = await import("./viewer.js");
       const viewer = await createViewer(root);

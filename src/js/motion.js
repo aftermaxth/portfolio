@@ -19,17 +19,26 @@ export function initMotion() {
   // ---- Smooth scroll, synced to ScrollTrigger. Touch stays native so it never fights the page. ----
   const lenis = new Lenis({ lerp: 0.1, smoothWheel: true, syncTouch: false });
   lenis.on("scroll", ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  const raf = (t) => lenis.raf(t * 1000);
+  gsap.ticker.add(raf);
   gsap.ticker.lagSmoothing(0);
 
   document.addEventListener("click", (event) => {
     const link = event.target.closest('a[href^="#"]');
-    if (!link) return;
+    if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const target = document.querySelector(link.getAttribute("href"));
     if (!target) return;
     event.preventDefault();
     lenis.scrollTo(target, { offset: 0, duration: DUR.slow, easing: ease });
-    history.replaceState(null, "", link.getAttribute("href"));
+    // Do what a native anchor jump does: a history entry (so Back returns here) and keyboard focus at the target
+    // (so the skip link really skips). The outline for this focus is off in base.css.
+    const hash = link.getAttribute("href");
+    if (location.hash !== hash) history.pushState(null, "", hash);
+    if (!target.hasAttribute("tabindex")) {
+      target.tabIndex = -1;
+      target.addEventListener("blur", () => target.removeAttribute("tabindex"), { once: true });
+    }
+    target.focus({ preventScroll: true });
   });
 
   // ---- Hero intro ----
@@ -66,7 +75,12 @@ export function initMotion() {
 
   matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", (e) => {
     if (!e.matches) return;
+    gsap.ticker.remove(raf);
     lenis.destroy();
     ScrollTrigger.getAll().forEach((t) => t.kill());
+    // Anything still waiting for its reveal must show, not stay at opacity 0.
+    const moved = gsap.utils.toArray("[data-intro], [data-reveal], [data-more] > *");
+    gsap.killTweensOf(moved);
+    gsap.set(moved, { clearProps: "opacity,transform" });
   });
 }

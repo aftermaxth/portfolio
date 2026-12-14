@@ -10,6 +10,7 @@ Rule since 2026-11-02 (Charles, chat): /toDo is correct and the old live site is
 - [x] SAE: wording stays as the source has it, no names, no blame.
 
 ## Source [bracket] items (not rendered on site; these are missing info, still open)
+- [ ] USLI role line changed in the source (noticed 2026-12-14): it now reads "Safety Team Co-Lead (since Nov 12, 2026; previously Safety Officer), Vehicle Team, Recovery Subgroup"; the site still shows "Safety Officer (Cross-Team), Vehicle Team, Recovery Subgroup". Update the site (and the resume PDF)?
 - [ ] USLI [need]: CAD renders, OpenRocket sim, team/launch photos, FMEA table screenshot
 - [ ] USLI [add]: launch dates/results, overall team size, sim numbers (apogee, descent rate), photos
 - [ ] SAE [need]: forward fuselage CAD, assembly renders
