@@ -3,8 +3,9 @@
 //   MODELS_SRC=<folder with the .STL files>           (default below)
 // Pipeline: STL (binary, mm) -> welded positions-only GLB in meters -> gltf-transform optimize
 // (weld, join, simplify within an error bound, meshopt). Viewer computes creased normals at load.
-import { readFileSync, writeFileSync, statSync, mkdirSync, rmSync } from "node:fs";
+import { readFileSync, writeFileSync, statSync, mkdirSync, rmSync, readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { MeshoptSimplifier } from "meshoptimizer";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,6 +26,15 @@ const COLORS = {
   airframe: { hex: "#f2f1ee", rough: 0.6, metal: 0.0 },
   structure: { hex: "#a0a6ad", rough: 0.7, metal: 0.0 },
   fin: { hex: "#ff8100", rough: 0.55, metal: 0.0 },
+  // SAE forward fuselage: parts Charles modeled (CharlesT in the file name) in the accent, the team's parts in ink.
+  own: { hex: "#ff8100", rough: 0.6, metal: 0.0 },
+  team: { hex: "#d9d7d2", rough: 0.75, metal: 0.0 },
+  // SAE full aircraft: two wood tones, carbon, motor metal, nylon prop.
+  balsa: { hex: "#e6cfa3", rough: 0.85, metal: 0.0 },
+  ply: { hex: "#c99a62", rough: 0.8, metal: 0.0 },
+  carbon: { hex: "#16171a", rough: 0.35, metal: 0.2 },
+  motor: { hex: "#5d636b", rough: 0.35, metal: 0.85 },
+  prop: { hex: "#202124", rough: 0.55, metal: 0.0 },
 };
 
 // simplifyError is a fraction of each mesh's extent; raise it if a file is over budget.
@@ -70,6 +80,23 @@ const MODELS = {
       ["RocketV3 - Nosecone-1.STL", "airframe"],
       ["RocketV3 - noseconeBulkhead-1 BulkheadSide-1.STL", "structure"],
     ],
+  },
+  // SAE forward fuselage, from the team assembly's STL export (Fuselage_Frontbodyassembly - *.STL). Source:
+  // SAE_SRC (default: OneDrive videos folder). Every part is listed by scanning the folder; file names carry
+  // teammates' names, so nodes are renamed part-01, part-02... and no name ships in the GLB.
+  "sae-aero-design": {
+    simplifyError: 0.0001,
+    src: process.env.SAE_SRC || "C:/Users/thorn/OneDrive - stevens.edu/videos/SAE AERO FULL ASSEMBLY",
+    scan: /\.STL$/i,
+    // Purchased hardware (screws, washers, nuts) and the servos are left out: most of the 1.1 GB, invisible at this scale.
+    skip: /Washer|Screw|Nuts?\b|Hex Nut|Servo|DS-1210/i,
+    preSimplify: { prop: 0.01, motor: 0.004 },
+    classify: (f) =>
+      /Prop/i.test(f) ? "prop"
+      : /Motor(?!wall)|XBracket/i.test(f) ? "motor"
+      : /CF rod|CF Rod|Carbon|RoundJoinerSpar|MainSparJoiner|MainWing_Spar\d|Spar2_01/i.test(f) ? "carbon"
+      : /Rib|Frame|Bulkhead|Motorwall|plate|Mount|Joiner|Hinge|Cutter/i.test(f) ? "ply"
+      : "balsa",
   },
   "plant-watering": {
     simplifyError: 0.00005,
@@ -143,7 +170,20 @@ mkdirSync(TMP, { recursive: true });
 const wanted = process.argv.slice(2);
 for (const [name, cfg] of Object.entries(MODELS)) {
   if (wanted.length && !wanted.includes(name)) continue;
-  const parts = cfg.parts.map(([file, cls]) => ({ name: file.replace(/^(engr_\d+|RocketV3) - /, "").replace(/\.STL$/i, ""), cls, ...readStl(join(SRC, file)) }));
+  const src = cfg.src || SRC;
+  const list = cfg.scan ? readdirSync(src).filter((f) => cfg.scan.test(f) && !(cfg.skip && cfg.skip.test(f))).sort().map((f) => [f, cfg.classify(f)]) : cfg.parts;
+  const parts = list.map(([file, cls], k) => ({ name: cfg.scan ? `part-${String(k + 1).padStart(2, "0")}-${cls}` : file.replace(/^(engr_\d+|RocketV3) - /, "").replace(/\.STL$/i, ""), cls, ...readStl(join(src, file)) }));
+  // Per-class pre-simplification (cfg.preSimplify: { cls: relative error }): dense purchased parts such as the prop and
+  // motor get a coarser pass than the airframe, so the triangle budget goes where the design is.
+  if (cfg.preSimplify) {
+    await MeshoptSimplifier.ready;
+    for (const p of parts) {
+      const err = cfg.preSimplify[p.cls];
+      if (!err) continue;
+      const out = MeshoptSimplifier.simplify(p.indices, p.positions, 3, 0, err);
+      p.indices = Uint32Array.from(out[0]);
+    }
+  }
   const raw = join(TMP, `${name.replaceAll("/", "_")}.raw.glb`);
   const out = join(OUT, `${name}.glb`);
   mkdirSync(dirname(out), { recursive: true });

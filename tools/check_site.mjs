@@ -33,11 +33,14 @@ const scan = (label, dirs) => {
 scan("src + content + tools", ["src", "content", "tools"]);
 scan("dist", ["dist"]);
 
-// Rendered text of the built page: strip tags, then look for bracket placeholders.
-const html = readFileSync(join(root, "dist/index.html"), "utf8");
-const text = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ");
-const brackets = text.match(/\[[^\]]{1,80}\]/g) || [];
-console.log(`dist/index.html rendered text: ${brackets.length} bracket placeholders${brackets.length ? " -> " + brackets.join(", ") : ""}`);
-bad += brackets.length;
+// Rendered text of every built page: strip tags, then look for bracket placeholders.
+const pages = walk(join(root, "dist")).filter((f) => f.endsWith("index.html"));
+for (const f of pages) {
+  const html = readFileSync(f, "utf8");
+  const text = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ");
+  const brackets = text.match(/\[[^\]]{1,80}\]/g) || [];
+  console.log(`${f.slice(root.length + 1)}: ${brackets.length} bracket placeholders${brackets.length ? " -> " + brackets.join(", ") : ""}`);
+  bad += brackets.length;
+}
 
 process.exit(bad ? 1 : 0);

@@ -60,6 +60,11 @@ for (const p of projects) {
 }
 const site = JSON.parse(readFileSync(resolve(here, "../content/site.json"), "utf8"));
 for (const row of site.about.rows) if (row.fromSource) row.items.forEach((i) => check(`about / ${row.label}`, i, source));
+// v3 pages: the hero line, the hero "Now" roles, the About teaser and the About sections come from the source too.
+if (site.hero.ledeFromSource) check("hero / lede", site.hero.lede, source);
+for (const s of site.hero.specs.filter((x) => x.fromSource)) s.values.forEach((v) => check(`hero / ${s.label}`, v, source));
+sentences(site.about.teaser).forEach((x) => check("about / teaser", x, source));
+for (const sec of site.about.sections) for (const para of sec.paragraphs) sentences(para).forEach((x) => check(`about / ${sec.heading}`, x, source));
 // Titles: verbatim from the source headings (project 6's parenthetical is a builder note).
 projects.forEach((p, i) => {
   const full = p.kicker ? `${p.title} (${p.kicker})` : p.title;

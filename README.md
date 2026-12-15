@@ -18,7 +18,9 @@ npm run preview    # serve dist/ locally
 Copy lives in `content/`. The page is rendered to static HTML at build time by `tools/vite-plugin-site.mjs`.
 
 - `content/projects.json`: the six projects. Generated from the source-of-truth notes by `tools/extract_source.mjs`, verbatim. `npm run content` regenerates it and runs `tools/verify_content.mjs`, which fails if any sentence is not in the source (or a marked live-site fill).
-- `content/site.json`: hero, Next, About, Contact, footer.
+- `content/site.json`: hero, work index, Next, About page, Connect page, footer.
+
+Pages: `/` (work index), `/work/<slug>/` (one case study per project), `/about/`, `/connect/`. After adding a project run `node tools/make_pages.mjs`. Photos: `node tools/build_photos.mjs` (PHOTOS_SRC = folder with the originals).
 - `content/media.json`: alt text, captions and order for images, videos and model tabs.
 
 ## Assets
@@ -48,7 +50,7 @@ npm run build && node tools/check_site.mjs    # no em dashes, no rendered [brack
 ## Layout
 
 ```
-index.html                 shell; body is injected at build time
+index.html                 shell; body is injected at build time (copied to about/, connect/, work/<slug>/ by tools/make_pages.mjs)
 content/                   projects.json, site.json, media.json
 models/  images/           project assets (see above)
 public/                    favicon, og image, 404, resume PDF, font licenses

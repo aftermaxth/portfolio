@@ -3,23 +3,77 @@
   "title": "Charles Thorn · Mechanical Engineering Portfolio",
   "url": "https://aftermaxth.github.io/portfolio/",
   "description": "Charles Thorn, mechanical engineering student at Stevens Institute of Technology, seeking Summer 2027 internships in propulsion, thermal, structures and vehicle systems.",
-  "ogDescription": "Research prototyping, an autonomous robot finalist, embedded systems, and what I'm building next toward supersonic propulsion.",
+  "ogDescription": "Flight hardware for NASA Student Launch, aircraft structures, an autonomous robot finalist, and what I'm building next toward supersonic propulsion.",
   "nav": [
-    { "label": "Projects", "href": "#projects" },
-    { "label": "Next", "href": "#next" },
-    { "label": "About", "href": "#about" },
-    { "label": "Contact", "href": "#contact" }
+    {
+      "label": "Work",
+      "href": "#work",
+      "page": "home"
+    },
+    {
+      "label": "About",
+      "href": "about/",
+      "page": "about"
+    },
+    {
+      "label": "Connect",
+      "href": "connect/",
+      "page": "connect"
+    }
   ],
+  "resume": {
+    "label": "Resume",
+    "href": "assets/resume/Thorn_Charles_Resume.pdf"
+  },
   "hero": {
-    "lede": "Mechanical engineering at Stevens. I design, build, and integrate hardware, and I analyze how each component affects overall system performance. I lead and coordinate project work across teams.",
+    "lede": "I find the problems that don't announce themselves. Two sensors that each work alone and fail together. A payload design that hadn't accounted for what the vehicle team decided. A database that quietly lets the wrong person edit the wrong row. I'm a mechanical engineering sophomore at Stevens, and I'm working toward engine design for supersonic passenger flight.",
+    "ledeFromSource": true,
     "buttons": [
-      { "label": "View projects", "href": "#projects", "primary": true, "glyph": "→" },
-      { "label": "Resume (PDF)", "href": "assets/resume/Thorn_Charles_Resume.pdf", "external": true, "glyph": "↗" }
+      {
+        "label": "See the work",
+        "href": "#work",
+        "primary": true,
+        "glyph": "↓"
+      },
+      {
+        "label": "Resume (PDF)",
+        "href": "assets/resume/Thorn_Charles_Resume.pdf",
+        "external": true,
+        "glyph": "↗"
+      }
     ],
     "specs": [
-      { "label": "Seeking", "values": ["Summer 2027 internship"], "origin": "existing hero copy" },
-      { "label": "Degree", "values": ["Bachelor of Engineering, Mechanical Engineering", "Minor in Aerospace Engineering"], "origin": "resume docx, Education" },
-      { "label": "Expected", "values": ["May 2029"], "origin": "resume docx, Education" }
+      {
+        "label": "Seeking",
+        "values": [
+          "Summer 2027 internship"
+        ],
+        "origin": "existing hero copy"
+      },
+      {
+        "label": "Now",
+        "values": [
+          "Safety Team Co-Lead, NASA Student Launch",
+          "Vice President, Stevens Rocketry"
+        ],
+        "origin": "source, Other material",
+        "fromSource": true
+      },
+      {
+        "label": "Degree",
+        "values": [
+          "Bachelor of Engineering, Mechanical Engineering",
+          "Minor in Aerospace Engineering"
+        ],
+        "origin": "resume docx, Education"
+      },
+      {
+        "label": "Expected",
+        "values": [
+          "May 2029"
+        ],
+        "origin": "resume docx, Education"
+      }
     ],
     "poster": {
       "src": "images/hero/engine-render.webp",
@@ -28,37 +82,184 @@
       "alt": "Cutaway 3D model of a jet engine with a lit exhaust flame and shock diamonds.",
       "credit": {
         "label": "Engine model",
-        "title": "Jet Engine", "titleUrl": "https://sketchfab.com/3d-models/jet-engine-fe3794fdc4ac49df910cecd007bfaaa3",
-        "author": "shogo.gfx", "authorUrl": "https://sketchfab.com/shogo.gfx",
-        "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "title": "Jet Engine",
+        "titleUrl": "https://sketchfab.com/3d-models/jet-engine-fe3794fdc4ac49df910cecd007bfaaa3",
+        "author": "shogo.gfx",
+        "authorUrl": "https://sketchfab.com/shogo.gfx",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
         "changes": "modified"
       }
     }
   },
-  "projects": { "heading": "Selected work" },
+  "work": {
+    "heading": "Selected work",
+    "featured": "nasa-student-launch",
+    "moreHeading": "More projects",
+    "cta": "Read the case study"
+  },
   "next": {
     "heading": "What I'm building next",
     "cards": [
-      { "tag": "Exploring", "title": "Small combustion engine (side project)", "text": "Winter 2027. Design not started. Open between a plastic print with a water-cooled setup to keep it from melting, or metal, either printed by an outside company or machined by hand.", "origin": "live: old site Next card, Charles asked for it 2026-11-02; word combustion added by Charles" }
+      {
+        "tag": "Exploring",
+        "title": "Small combustion engine (side project)",
+        "text": "Winter 2027. Design not started. Open between a plastic print with a water-cooled setup to keep it from melting, or metal, either printed by an outside company or machined by hand.",
+        "origin": "live: old site Next card, Charles asked for it 2026-11-02; word combustion added by Charles"
+      }
     ]
   },
   "about": {
     "heading": "About",
+    "teaser": "I've always loved engineering and can't see myself doing anything else. What fascinates me about propulsion is how many working parts in a jet engine come together to make thrust: the huge compressors, the shock diamonds, and now supersonic passenger flight, where the innovation is still happening.",
+    "teaserLink": "More about me",
+    "portrait": {
+      "src": "images/about/headshot.webp",
+      "alt": "Headshot of Charles in a dark suit and red tie."
+    },
+    "fieldPhoto": {
+      "src": "images/about/xc.webp",
+      "alt": "Charles and a Stevens teammate running side by side in maroon Stevens singlets during a cross country race, with other runners behind them.",
+      "caption": "XC NCAA Metro Regional Championship 2025, DREAM Park, Logan Township, NJ"
+    },
+    "sections": [
+      {
+        "heading": "Why propulsion",
+        "paragraphs": [
+          "I've always loved engineering and can't see myself doing anything else. What fascinates me about propulsion is how many working parts in a jet engine come together to make thrust: the huge compressors, the shock diamonds, and now supersonic passenger flight, where the innovation is still happening. I watch hours of videos every week for the engineering behind it.",
+          "As a kid I had the passion but felt that unless I invented something revolutionary I would never work on these machines. After more school and a lot of my own research, the goal feels achievable. It will be hard, and it's feasible only if I give 110% every day."
+        ]
+      },
+      {
+        "heading": "A normal day",
+        "paragraphs": [
+          "I commute from Maywood. On a normal day I'm up between 5:15 and 6:10 for a 35 minute drive to practice, then class, then club work until 7 or 8, then homework and the drive home. I run 800m to 10K for Stevens in track and 8K in cross country. It's hard sometimes, but I like being challenged, and without things to do life is just boring."
+        ]
+      },
+      {
+        "heading": "Free time",
+        "paragraphs": [
+          "In my very, very limited free time I love vibe coding projects with Claude, learning more about running and biomechanics, and listening to music. Some of my favorite artists are Daniel Caesar, Mitski, Jeff Buckley and Childish Gambino."
+        ]
+      }
+    ],
     "rows": [
-      { "label": "Education", "items": ["Stevens ME, Class of 2029, GPA 3.5"], "fromSource": true },
-      { "label": "Minor", "items": ["Minor in Aerospace Engineering"], "fromSource": false, "fromResume": true },
-      { "label": "Goal", "items": ["propulsion and engine design, supersonic flight"], "fromSource": true },
-      { "label": "Skills", "items": ["SolidWorks (proficient)", "FDM 3D printing", "OpenRocket", "Arduino IDE (proficient)", "C++ (basic)", "Claude Code", "DFM", "iterative prototyping", "FMEA", "risk assessment"], "fromSource": true },
-      { "label": "Involvement", "items": ["AIAA Secretary, AY 2026-2027 (minutes, presentations, scheduling forms)", "Varsity cross country and track, NCAA D3", "Lifeguard, Blue Line Pool Management, Jul 2024 to present"], "fromSource": true }
-    ]
+      {
+        "label": "Education",
+        "items": [
+          "Stevens ME, Class of 2029, GPA 3.5"
+        ],
+        "fromSource": true
+      },
+      {
+        "label": "Minor",
+        "items": [
+          "Minor in Aerospace Engineering"
+        ],
+        "fromSource": false,
+        "fromResume": true
+      },
+      {
+        "label": "Goal",
+        "items": [
+          "propulsion and engine design, supersonic flight"
+        ],
+        "fromSource": true
+      },
+      {
+        "label": "Honors",
+        "items": [
+          "Dean's List",
+          "MAC Fall Sports Academic Honor Roll (Jan 2026)"
+        ],
+        "fromSource": true
+      },
+      {
+        "label": "Roles",
+        "items": [
+          "Safety Team Co-Lead, NASA Student Launch",
+          "Vice President, Stevens Rocketry",
+          "AIAA Secretary, AY 2026-2027 (minutes, presentations, scheduling forms)",
+          "Varsity cross country and track, NCAA D3",
+          "Lifeguard, Blue Line Pool Management, Jul 2024 to present"
+        ],
+        "fromSource": true
+      },
+      {
+        "label": "Coursework",
+        "items": [
+          "Statics",
+          "Thermodynamics",
+          "Circuits and Systems",
+          "Differential Equations",
+          "Linear Algebra",
+          "Multivariable Calculus",
+          "Engineering Design I and II"
+        ],
+        "fromSource": true,
+        "chips": true
+      },
+      {
+        "label": "Skills",
+        "items": [
+          "SolidWorks (proficient)",
+          "FDM 3D printing",
+          "OpenRocket",
+          "Arduino IDE (proficient)",
+          "C++ (basic)",
+          "Claude Code",
+          "DFM",
+          "iterative prototyping",
+          "FMEA",
+          "risk assessment"
+        ],
+        "fromSource": true,
+        "chips": true
+      }
+    ],
+    "headshot": {
+      "src": "images/about/headshot.webp",
+      "alt": "Headshot of Charles in a dark suit and red tie."
+    }
   },
-  "contact": {
-    "heading": "Contact",
+  "connect": {
+    "heading": "Connect",
+    "lede": "I'm looking for a Summer 2027 internship in propulsion, thermal, structures or vehicle systems.",
+    "note": "Email is the fastest way to reach me. The resume is the one-page version of this site.",
+    "email": {
+      "label": "Email",
+      "text": "cthorn@stevens.edu",
+      "href": "mailto:cthorn@stevens.edu"
+    },
     "rows": [
-      { "label": "Email", "text": "cthorn@stevens.edu", "href": "mailto:cthorn@stevens.edu" },
-      { "label": "LinkedIn", "text": "charles-thorn", "href": "https://www.linkedin.com/in/charles-thorn-2491573a1", "external": true },
-      { "label": "GitHub", "text": "aftermaxth", "href": "https://github.com/aftermaxth", "external": true },
-      { "label": "Resume", "text": "PDF", "href": "assets/resume/Thorn_Charles_Resume.pdf", "external": true }
+      {
+        "label": "LinkedIn",
+        "text": "charles-thorn",
+        "href": "https://www.linkedin.com/in/charles-thorn-2491573a1",
+        "external": true
+      },
+      {
+        "label": "GitHub",
+        "text": "aftermaxth",
+        "href": "https://github.com/aftermaxth",
+        "external": true
+      },
+      {
+        "label": "Resume",
+        "text": "PDF",
+        "href": "assets/resume/Thorn_Charles_Resume.pdf",
+        "external": true
+      }
+    ],
+    "facts": [
+      {
+        "label": "School",
+        "text": "Stevens Institute of Technology, Hoboken, NJ"
+      },
+      {
+        "label": "Graduating",
+        "text": "May 2029"
+      }
     ]
   },
   "footer": {

@@ -3,7 +3,8 @@
 //   models/<slug>.glb            -> that project gets a pinned 3D viewer
 //   models/<slug>--<label>.glb   -> several models for one project (viewer tabs)
 //   images/<slug>/*              -> that project gets a gallery (video needs a same-named poster image)
-// Layout per project: model -> viewer, images only -> gallery, neither -> text-only.
+// Pages: index.html (home), about/, connect/ and work/<slug>/ share one shell; the shell path picks the renderer.
+// Layout per project page: model -> viewer, images only -> videos or photos, neither -> text-only.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { resolve, extname, basename, join } from "node:path";
 
@@ -64,12 +65,12 @@ export default function sitePlugin() {
         const [slug, label] = basename(f, ".glb").split("--");
         const id = label || "model";
         const m = (mediaMeta[slug]?.models || {})[id] || {};
-        (models[slug] ||= []).push({ id, label: m.label || titleCase(id), alt: m.alt || "", url: url(`models/${f}`) });
+        (models[slug] ||= []).push({ id, label: m.label || titleCase(id), alt: m.alt || "", url: url(`models/${f}`), ...(m.frame ? { frame: m.frame } : {}) });
       }
     }
     const idir = resolve(root, "images");
     if (existsSync(idir)) {
-      for (const slug of readdirSync(idir, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== "hero").map((d) => d.name)) {
+      for (const slug of readdirSync(idir, { withFileTypes: true }).filter((d) => d.isDirectory() && !["hero", "covers", "about"].includes(d.name)).map((d) => d.name)) {
         const dir = join(idir, slug);
         const files = readdirSync(dir).sort();
         const videos = files.filter((f) => VID.test(f));
@@ -187,88 +188,304 @@ export default function sitePlugin() {
       </section>`;
   }
 
-  function projectHTML(p, i, assets) {
-    const num = String(i + 1).padStart(2, "0");
+
+  // ---------------------------------------------------------------------------------------------------------
+  // Pages. One shell (index.html, copied to about/, connect/ and work/<slug>/) and one renderer per page kind.
+  // The kind comes from the shell's path, so adding a project only needs its work/<slug>/index.html copy.
+  // ---------------------------------------------------------------------------------------------------------
+  const arrow = '<span class="arrow" aria-hidden="true">→</span>';
+  const ext = (r) => (r.external ? ' target="_blank" rel="noopener"' : "");
+  const href = (h) => (/^(https?:|mailto:|#)/.test(h) ? h : url(h));
+
+  // The image a project shows on the work index: images/covers/<slug>.webp, else media.json's "cover", else the
+  // first gallery image or video poster.
+  function coverOf(p, assets, mediaMeta) {
+    const own = resolve(root, "images/covers", `${p.slug}.webp`);
+    if (existsSync(own)) { const s = imageSize(readFileSync(own), own); return { src: url(`images/covers/${p.slug}.webp`), ...s, alt: "" }; }
+    const items = assets.media[p.slug] || [];
+    const want = mediaMeta[p.slug]?.cover;
+    const m = (want && items.find((x) => x.file === want || basename(x.file, extname(x.file)) === basename(want, extname(want)))) || items.find((x) => !/^scene-/.test(x.file));
+    if (!m) return null;
+    if (m.type === "video") return m.poster ? { src: m.poster, width: m.width, height: m.height, alt: "" } : null;
+    return { src: m.src, width: m.width, height: m.height, alt: "" };
+  }
+  const img = (c, cls, sizes = "") => `<img class="${cls}" src="${c.src}" width="${c.width}" height="${c.height}" alt="${esc(c.alt || "")}" loading="lazy" decoding="async"${sizes}>`;
+  const metaLine = (p) => [p.role, p.timeline].filter(Boolean).map(txt).join('<span class="dot" aria-hidden="true"> · </span>');
+
+  function header(site, page) {
+    const isHome = page.kind === "home";
+    const link = (n) => {
+      const h = n.href.startsWith("#") ? (isHome ? n.href : url(n.href)) : url(n.href);
+      const current = n.page === page.kind || (n.page === "home" && page.kind === "project");
+      return `<li><a class="nav__link" href="${h}"${current ? ' aria-current="page"' : ""}>${esc(n.label)}</a></li>`;
+    };
+    return `<a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="site-header__name" href="${url("")}">${esc(site.name)}</a>
+      <nav aria-label="Primary"><ul class="nav">${site.nav.map(link).join("")}<li><a class="nav__link nav__link--resume" href="${url(site.resume.href)}" target="_blank" rel="noopener">${esc(site.resume.label)} <span aria-hidden="true">↗</span>${NEW_TAB}</a></li></ul></nav>
+    </div>
+  </header>`;
+  }
+
+  function footer(site) {
+    const c = site.connect;
+    const links = [c.email, ...c.rows].map((r) => `<li><a class="link" href="${href(r.href)}"${ext(r)}>${esc(r.label)}${r.external ? ` <span aria-hidden="true">↗</span>${NEW_TAB}` : ""}</a></li>`).join("");
+    return `<footer class="site-footer">
+    <div class="container site-footer__inner">
+      <ul class="site-footer__links">${links}</ul>
+      <p>${esc(site.footer.left)}</p>
+      
+    </div>
+  </footer>`;
+  }
+
+  // ---------- Home ----------
+  function homeHTML(site, projects, assets, mediaMeta) {
+    const h = site.hero;
+    const btn = (b) => `<a class="button ${b.primary ? "button--primary" : "button--ghost"}" href="${href(b.href)}"${b.external ? ' target="_blank" rel="noopener"' : ""}>${esc(b.label)} <span class="button__glyph" aria-hidden="true">${b.glyph}</span>${b.external ? NEW_TAB : ""}</a>`;
+    const featured = projects.find((p) => p.slug === site.work.featured) || projects[0];
+    const rest = projects.filter((p) => p !== featured);
+    const caseUrl = (p) => url(`work/${p.slug}/`);
+    const chips = (list, n) => (list.length ? `<ul class="chips" aria-label="Numbers">${list.slice(0, n).map((x) => `<li>${txt(x)}</li>`).join("")}</ul>` : "");
+
+    const fc = coverOf(featured, assets, mediaMeta);
+    const feature = `<article class="feature container grid">
+        ${fc ? `<a class="feature__media" href="${caseUrl(featured)}" tabindex="-1" aria-hidden="true">${img(fc, "feature__img", ' sizes="(min-width: 900px) 46vw, 100vw"')}</a>` : ""}
+        <div class="feature__body">
+          <h3 class="feature__title"><a href="${caseUrl(featured)}">${esc(featured.title)}</a></h3>
+          <p class="feature__lede">${txt(featured.oneLiner)}</p>
+          <p class="meta">${metaLine(featured)}</p>
+          ${chips(featured.numbers, 4)}
+          <a class="arrow-link" href="${caseUrl(featured)}">${esc(site.work.cta)}<span class="visually-hidden">: ${esc(featured.title)}</span> ${arrow}</a>
+        </div>
+      </article>`;
+
+    const row = (p) => {
+      const c = coverOf(p, assets, mediaMeta);
+      return `<li class="work-row${c ? "" : " work-row--text"}">
+          ${c ? `<div class="work-row__media">${img(c, "work-row__img", ' sizes="(min-width: 900px) 22vw, 40vw"')}</div>` : ""}
+          <div class="work-row__text">
+            <h4 class="work-row__title"><a class="work-row__link" href="${caseUrl(p)}">${esc(p.title)}</a></h4>
+            <p class="work-row__lede">${txt(p.oneLiner)}</p>
+            <p class="meta">${metaLine(p)}</p>
+          </div>
+          <span class="work-row__go" aria-hidden="true">→</span>
+        </li>`;
+    };
+
+    const a = site.about;
+    const next = site.next.cards.map((c) => `<li class="next-card"><h3 class="next-card__title">${esc(c.title)}</h3>${c.text ? `<p class="next-card__text">${txt(c.text)}</p>` : ""}</li>`).join("");
+    return `
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title" data-hero>
+      <div class="container hero__grid">
+        <h1 class="hero__title" id="hero-title" data-intro>${esc(site.name)}</h1>
+        <div class="hero__copy" data-intro>
+          <p class="hero__lede">${txt(h.lede)}</p>
+          <div class="button-row">${h.buttons.map(btn).join("")}</div>
+        </div>
+        <dl class="specs" data-intro>${h.specs.map((s) => `<div class="specs__row"><dt class="label">${esc(s.label)}</dt><dd>${s.values.map((v) => `<span class="specs__line">${esc(v)}</span>`).join("")}</dd></div>`).join("")}</dl>
+        <div class="hero__frame" data-hero-stage>${heroPoster(h.poster)}</div>
+        <p class="hero__credit">${creditHTML(h.poster.credit)}</p>
+      </div>
+    </section>
+
+    <section class="section work" id="work" aria-labelledby="work-title">
+      <header class="section__head container"><h2 class="section__title" id="work-title">${txt(site.work.heading)}</h2></header>
+      ${feature}
+      <div class="container">
+        <h3 class="work__sub label" id="more-title">${esc(site.work.moreHeading)}</h3>
+        <ol class="work-list" aria-labelledby="more-title">${rest.map(row).join("")}</ol>
+      </div>
+    </section>
+
+    <section class="section section--tight" id="next" aria-labelledby="next-title">
+      <header class="section__head container"><h2 class="section__title section__title--sm" id="next-title">${txt(site.next.heading)}</h2></header>
+      <div class="container"><ul class="next-list">${next}</ul></div>
+    </section>
+
+    <section class="section section--tight" aria-labelledby="about-teaser-title">
+      <div class="container grid teaser">
+        <img class="teaser__img" src="${url((a.teaserPhoto || a.portrait).src)}" ${sizeAttr((a.teaserPhoto || a.portrait).src)} alt="${esc((a.teaserPhoto || a.portrait).alt)}" loading="lazy" decoding="async">
+        <div class="teaser__body">
+          <h2 class="section__title section__title--sm" id="about-teaser-title">${esc(a.heading)}</h2>
+          <p class="teaser__text">${txt(a.teaser)}</p>
+          <a class="arrow-link" href="${url("about/")}">${esc(a.teaserLink)} ${arrow}</a>
+          <div class="teaser__connect">
+            <p>${txt(site.connect.lede)}</p>
+            <p><a class="link" href="${site.connect.email.href}">${esc(site.connect.email.text)}</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>`;
+  }
+  const sizeAttr = (rel) => { const s = imageSize(readFileSync(resolve(root, rel)), rel); return `width="${s.width}" height="${s.height}"`; };
+
+
+  // Justified rows: the photos in a row share one height and keep their whole frame (no crop, no letterbox).
+  // Each figure grows in proportion to its aspect ratio; rows hold up to three, and the last row never holds one
+  // alone when it can borrow from the row before. On a phone every figure takes the full width.
+  function photoRows(items, max = 3) {
+    const n = items.length;
+    if (!n) return "";
+    const sizes = [];
+    let left = n;
+    while (left > 0) { const take = left <= max ? left : left === 4 ? 2 : Math.min(max, left); sizes.push(take); left -= take; }
+    if (sizes.length > 1 && sizes.at(-1) === 1) { sizes[sizes.length - 2] -= 1; sizes[sizes.length - 1] = 2; }
+    let i = 0;
+    return `<div class="photo-rows">${sizes.map((k) => {
+      const row = items.slice(i, (i += k));
+      return `<div class="photo-row">${row.map((m) => {
+        const ar = m.width && m.height ? (m.width / m.height).toFixed(4) : "1.3333";
+        const inner = m.type === "video"
+          ? `<video src="${m.src}"${m.poster ? ` poster="${m.poster}"` : ""} width="${m.width}" height="${m.height}" controls muted loop playsinline preload="${m.poster ? "none" : "metadata"}" aria-label="${esc(m.alt)}"></video>`
+          : `<img src="${m.src}" width="${m.width}" height="${m.height}" alt="${esc(m.alt)}" loading="lazy" decoding="async">`;
+        return `<figure class="photo-row__item${row.length === 1 ? " photo-row__item--single" : ""}" style="--ar: ${ar}"><div class="figure__frame">${inner}</div>${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ""}</figure>`;
+      }).join("")}</div>`;
+    }).join("")}</div>`;
+  }
+
+  // ---------- Project page ----------
+  function projectPageHTML(p, i, projects, site, assets, meta = {}) {
     const models = assets.models[p.slug] || [];
-    // USLI card: launch scene (src/js/usli-scene.js) instead of a drag viewer; images/<slug>/scene-*.webp are its still frames.
     const scene = p.slug === USLI_SLUG && assets.flight;
-    const stills = scene ? (assets.media[p.slug] || []).filter((m) => /^scene-/.test(m.file)) : [];
-    const media = (assets.media[p.slug] || []).filter((m) => !stills.includes(m));
+    const all = assets.media[p.slug] || [];
+    const stills = scene ? all.filter((m) => /^scene-/.test(m.file)) : [];
+    const media = all.filter((m) => !stills.includes(m));
     const layout = scene ? "scene" : models.length ? "model" : media.length ? "gallery" : "text";
-    const cardSecs = p.sections.filter((s) => s.inCard);
-    const moreSecs = p.sections.filter((s) => !s.inCard);
-    const sec = (s) => `<section class="prose"><h4 class="label">${txt(s.heading)}</h4>${s.paragraphs.map((t) => `<p>${txt(t)}</p>`).join("")}</section>`;
-    const facts = [
-      ["Role", p.role], p.org ? ["Org", p.org] : null, p.timeline ? ["Timeline", p.timeline] : null, ["Tools", p.tools.join(", ")],
-    ].filter(Boolean).map(([k, v]) => `<div class="facts__row"><dt class="label">${k}</dt><dd>${txt(v)}</dd></div>`).join("");
+    const facts = [["Role", p.role], p.org ? ["Org", p.org] : null, p.timeline ? ["Timeline", p.timeline] : null, ["Tools", p.tools.join(", ")]]
+      .filter(Boolean).map(([k, v]) => `<div class="facts__row"><dt class="label">${k}</dt><dd>${txt(v)}</dd></div>`).join("");
     const chips = p.numbers.length ? `<ul class="chips" aria-label="Numbers">${p.numbers.map((n) => `<li>${txt(n)}</li>`).join("")}</ul>` : "";
 
-    let mediaCol = "";
-    if (layout === "model") {
+    // Lead media: up to three photos (the first large), a 3D viewer, or the demo videos.
+    let lead = "";
+    let gallery = media;
+    if (layout === "scene" && media.length) {
+      // media.json "lead" names the photos in the opening row (one row of up to four); otherwise the first three.
+      const leadItems = meta.lead ? meta.lead.map((f) => media.find((m) => m.file === f)).filter(Boolean) : media.slice(0, 3);
+      lead = `<div class="container case__lead">${photoRows(leadItems, 4)}</div>`;
+      gallery = media.filter((m) => !leadItems.includes(m));
+    } else if (layout === "model") {
       const first = media[0];
       const fallback = first ? `<img src="${first.src}" width="${first.width}" height="${first.height}" alt="${esc(first.alt)}" loading="lazy" decoding="async">` : "";
       const tabs = models.length > 1
         ? `<div class="viewer__tabs" role="group" aria-label="Choose model">${models.map((m, k) => `<button type="button" class="viewer__tab" data-model="${esc(m.id)}" aria-pressed="${k === 0}">${esc(m.label)}</button>`).join("")}</div>`
         : "";
-      mediaCol = `<div class="project__media"><div class="viewer" data-viewer data-state="idle" data-models="${esc(JSON.stringify(models))}" role="group" aria-label="Interactive 3D model, ${esc(p.title)}">
+      lead = `<div class="container"><div class="case__viewer"><div class="viewer" data-viewer data-state="idle" data-models="${esc(JSON.stringify(models))}" role="group" aria-label="Interactive 3D model, ${esc(p.title)}">
         <div class="viewer__fallback">${fallback}</div>
         <p class="viewer__status label" aria-live="polite"></p>
-        <div class="viewer__ui"><p class="viewer__hint label">Drag to rotate</p>${tabs}</div></div></div>`;
+        <div class="viewer__ui"><p class="viewer__hint label">Drag to rotate</p>${tabs}</div></div>${meta.viewerNote ? `<p class="case__note">${txt(meta.viewerNote)}</p>` : ""}</div></div>`;
     } else if (layout === "gallery") {
-      mediaCol = `<div class="project__media project__media--gallery gallery">${media.map(figure).join("")}</div>`;
+      lead = `<div class="container"><div class="gallery case__videos">${media.map((m) => figure(m, false)).join("")}</div></div>`;
+      gallery = [];
     }
-    const galleryRow = layout === "model" && media.length ? `<div class="project__gallery gallery" data-count="${media.length}">${media.map((m) => figure(m, false)).join("")}</div>` : "";
-    const toggle = moreSecs.length
-      ? `<button type="button" class="project__toggle" data-toggle aria-expanded="false" aria-controls="more-${p.slug}" hidden><span data-toggle-label>Read the full write-up</span><span class="visually-hidden">: ${esc(p.title)}</span><span aria-hidden="true" class="project__toggle-glyph">+</span></button>`
+
+    const sections = p.sections.map((s) => `<section class="case__sec"><h2 class="case__h">${txt(s.heading)}</h2><div class="case__prose">${s.paragraphs.map((t) => `<p>${txt(t)}</p>`).join("")}</div></section>`).join("");
+
+    const vehicle = scene && assets.schematic
+      ? `<section class="case__vehicle container" aria-labelledby="vehicle-title">
+          <h2 class="case__h" id="vehicle-title">The vehicle</h2>
+          <div class="usli case__usli" data-project-scene>
+            <figure class="usli__schematic">${schematicSVG(assets.schematic)}${schematicLegend(assets.schematic)}</figure>
+            ${usliPlayerHTML(assets.flight, stills)}
+          </div>
+        </section>` : "";
+
+    // Photos: media.json "groups" splits them into titled sets (each set its own rows); anything not in a group follows.
+    const groupHTML = () => {
+      const used = new Set();
+      const sets = (meta.groups || []).map((g) => {
+        const items = g.files.map((f) => gallery.find((m) => m.file === f)).filter(Boolean);
+        items.forEach((m) => used.add(m));
+        return items.length ? `<div class="photo-set"><h3 class="photo-set__h">${esc(g.heading)}</h3>${photoRows(items)}</div>` : "";
+      }).join("");
+      const rest = gallery.filter((m) => !used.has(m));
+      return sets + (rest.length ? `<div class="photo-set">${photoRows(rest)}</div>` : "");
+    };
+    const photos = gallery.length
+      ? `<section class="case__photos container" aria-labelledby="photos-title"><h2 class="case__h" id="photos-title">${esc(meta.photosHeading || (layout === "scene" ? "From the build and launch" : "Photos and renders"))}</h2>${groupHTML()}</section>`
       : "";
-    const more = moreSecs.length ? `<div class="project__more" id="more-${p.slug}" data-more>${moreSecs.map(sec).join("")}</div>` : "";
 
-    // USLI card: the schematic fills the column left of the text (no canvas, no WebGL); the write-up opens below
-    // as its own grid row with the recovery sequence player at its bottom, left column.
-    if (layout === "scene") {
-      const figure = assets.schematic
-        ? `<figure class="usli__schematic">${schematicSVG(assets.schematic)}${schematicLegend(assets.schematic)}</figure>`
-        : "";
-      // Two columns on a laptop (left: drawing, then the player under it; right: summary, toggle, then the write-up
-      // text directly under the toggle, so no column has a gap). On a phone the wrappers dissolve (display: contents)
-      // and CSS order gives: summary, drawing, toggle, player, write-up text.
-      const moreText = moreSecs.length ? `<div class="project__more usli__more-text" id="more-${p.slug}" data-more>${moreSecs.map(sec).join("")}</div>` : "";
-      const player = moreSecs.length ? usliPlayerHTML(assets.flight, stills) : "";
-      return `<li class="project usli" id="${p.slug}" data-project data-layout="scene">
-      <div class="container grid project__head" data-reveal>
-        <p class="project__index label"><span>${num}</span>${p.kicker ? ` / ${esc(p.kicker)}` : ""}</p>
-        <h3 class="project__title">${esc(p.title)}</h3>
-      </div>
-      <div class="container grid project__row usli__row">
-        <div class="usli__left">${figure}${player}</div>
-        <div class="usli__right">
-          <div class="project__body" data-reveal><p class="project__lede">${esc(p.oneLiner)}</p><dl class="facts">${facts}</dl>${chips}${cardSecs.map(sec).join("")}</div>
-          ${toggle}
-          ${moreText}
-        </div>
-      </div>
-    </li>`;
-    }
+    const prev = projects[(i - 1 + projects.length) % projects.length];
+    const next = projects[(i + 1) % projects.length];
+    const pager = `<nav class="pager container" aria-label="More projects">
+        <a class="pager__link" href="${url(`work/${prev.slug}/`)}"><span class="label">Previous</span><span class="pager__title"><span aria-hidden="true">← </span>${esc(prev.title)}</span></a>
+        <a class="pager__link pager__link--next" href="${url(`work/${next.slug}/`)}"><span class="label">Next</span><span class="pager__title">${esc(next.title)}<span aria-hidden="true"> →</span></span></a>
+      </nav>`;
 
-    return `<li class="project" id="${p.slug}" data-project data-layout="${layout}">
-      <div class="container grid project__head" data-reveal>
-        <p class="project__index label"><span>${num}</span>${p.kicker ? ` / ${esc(p.kicker)}` : ""}</p>
-        <h3 class="project__title">${esc(p.title)}</h3>
-      </div>
-      <div class="container grid project__row">
-        ${layout === "gallery" ? "" : mediaCol}
-        <div class="project__body" data-reveal>
-          <p class="project__lede">${esc(p.oneLiner)}</p>
-          <dl class="facts">${facts}</dl>
-          ${chips}
-          ${cardSecs.map(sec).join("")}
-          ${toggle}
-          ${more}
+    return `
+  <main id="main">
+    <article class="case" data-project data-layout="${layout}">
+      <header class="case__head container grid">
+        <p class="case__back"><a class="back-link" href="${url("")}#work"><span aria-hidden="true">←</span>All work</a></p>
+        <h1 class="case__title">${esc(p.title)}</h1>
+        <p class="case__lede">${txt(p.oneLiner)}</p>
+        <div class="case__facts"><dl class="facts">${facts}</dl>${chips}</div>
+      </header>
+      ${lead}
+      <div class="case__body container">${sections}</div>
+      ${vehicle}
+      ${photos}
+      ${pager}
+    </article>
+  </main>`;
+  }
+
+  // ---------- About ----------
+  function aboutHTML(site) {
+    const a = site.about;
+    const [why, day, ...more] = a.sections;
+    const sec = (s) => `<h2 class="case__h">${esc(s.heading)}</h2><div class="case__prose">${s.paragraphs.map((t) => `<p>${txt(t)}</p>`).join("")}</div>`;
+    const dd = (r) => (r.chips ? `<ul class="chips">${r.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : r.items.length > 2 ? `<ul class="plain-list">${r.items.map((x) => `<li>${txt(x)}</li>`).join("")}</ul>` : r.items.map((x) => `<p>${txt(x)}</p>`).join(""));
+    const h = a.headshot;
+    return `
+  <main id="main">
+    <section class="container page-head about-intro">
+      <img class="about-intro__img" src="${url(h.src)}" ${sizeAttr(h.src)} alt="${esc(h.alt)}" decoding="async" fetchpriority="high">
+      <h1 class="page-head__title">${esc(a.heading)}</h1>
+      <div class="about-intro__text">${sec(why)}</div>
+    </section>
+    <section class="container grid about-split">
+      <figure class="about-split__media"><div class="figure__frame"><img src="${url(a.fieldPhoto.src)}" ${sizeAttr(a.fieldPhoto.src)} alt="${esc(a.fieldPhoto.alt)}" loading="lazy" decoding="async"></div>${a.fieldPhoto.caption ? `<figcaption>${esc(a.fieldPhoto.caption)}</figcaption>` : ""}</figure>
+      <div class="about-split__text">${sec(day)}</div>
+    </section>
+    ${more.map((m) => `<section class="container about-text">${sec(m)}</section>`).join("")}
+    <section class="container about-facts" aria-labelledby="facts-title">
+      <h2 class="case__h" id="facts-title">The short version</h2>
+      <dl class="rows">${a.rows.map((r) => `<div class="rows__row"><dt class="label">${esc(r.label)}</dt><dd>${dd(r)}</dd></div>`).join("")}</dl>
+    </section>
+    <section class="container cta">
+      <p class="cta__text">${txt(site.connect.lede)}</p>
+      <a class="button button--primary" href="${url("connect/")}">Get in touch <span class="button__glyph" aria-hidden="true">→</span></a>
+    </section>
+  </main>`;
+  }
+
+  // ---------- Connect ----------
+  function connectHTML(site) {
+    const c = site.connect;
+    return `
+  <main id="main">
+    <header class="page-head container">
+      <h1 class="page-head__title">${esc(c.heading)}</h1>
+      <p class="page-head__lede">${txt(c.lede)}</p>
+    </header>
+    <section class="container connect" aria-label="Ways to reach me">
+      <div class="connect__primary">
+        <p class="label">${esc(c.email.label)}</p>
+        <p class="connect__address"><a href="${c.email.href}">${esc(c.email.text)}</a></p>
+        <div class="connect__actions">
+          <a class="button button--primary" href="${c.email.href}">Write an email <span class="button__glyph" aria-hidden="true">→</span></a>
+          <button type="button" class="button button--ghost" data-copy="${esc(c.email.text)}" hidden><span data-copy-label aria-live="polite">Copy address</span></button>
         </div>
-        ${layout === "gallery" ? mediaCol : ""}
+        <p class="connect__note">${txt(c.note)}</p>
       </div>
-      ${galleryRow ? `<div class="container">${galleryRow}</div>` : ""}
-    </li>`;
+      <dl class="rows connect__rows">${c.rows.map((r) => `<div class="rows__row"><dt class="label">${esc(r.label)}</dt><dd><a class="link" href="${href(r.href)}"${ext(r)}><span class="visually-hidden">${esc(r.label)}: </span>${esc(r.text)}${r.external ? ` <span aria-hidden="true">↗</span>${NEW_TAB}` : ""}</a></dd></div>`).join("")}
+      ${c.facts.map((f) => `<div class="rows__row"><dt class="label">${esc(f.label)}</dt><dd><p>${esc(f.text)}</p></dd></div>`).join("")}</dl>
+    </section>
+  </main>`;
   }
 
   // Hero poster: the wide render, plus "<name>-narrow" (under 600 px) and "<name>-medium" (600 to 899 px)
@@ -293,63 +510,22 @@ export default function sitePlugin() {
     mainEntity: {
       "@type": "Person", name: site.name, url: site.url, description: site.description,
       affiliation: { "@type": "CollegeOrUniversity", name: "Stevens Institute of Technology" },
-      sameAs: site.contact.rows.filter((r) => /^(LinkedIn|GitHub)$/.test(r.label)).map((r) => r.href),
+      sameAs: site.connect.rows.filter((r) => /^(LinkedIn|GitHub)$/.test(r.label)).map((r) => r.href),
     },
   }).replace(/</g, "\\u003c");
 
-  function bodyHTML(site, projects, assets) {
-    const h = site.hero;
-    const btn = (b) => `<a class="button ${b.primary ? "button--primary" : "button--ghost"}" href="${esc(b.href)}"${b.external ? ' target="_blank" rel="noopener"' : ""}>${esc(b.label)} <span class="button__glyph" aria-hidden="true">${b.glyph}</span>${b.external ? NEW_TAB : ""}</a>`;
-    // No numbered eyebrow here: it repeated the heading and clashed with the project numbers (01 to 06).
-    const head = (s, id) => `<header class="section__head container" data-reveal><h2 class="section__title" id="${id}">${txt(s.heading)}</h2></header>`;
-    return `
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="container site-header__inner">
-      <a class="site-header__name" href="#top">${esc(site.name)}</a>
-      <nav aria-label="Primary"><ul class="nav">${site.nav.map((n) => `<li class="nav__item nav__item--${n.label.toLowerCase()}"><a class="nav__link" href="${n.href}">${esc(n.label)}</a></li>`).join("")}</ul></nav>
-    </div>
-  </header>
-  <main id="main">
-    <section class="hero" id="top" aria-labelledby="hero-title" data-hero>
-      <div class="container hero__grid">
-        <h1 class="hero__title" id="hero-title" data-intro>${esc(site.name)}</h1>
-        <div class="hero__copy" data-intro>
-          <p class="hero__lede">${txt(h.lede)}</p>
-          <div class="button-row">${h.buttons.map(btn).join("")}</div>
-        </div>
-        <dl class="specs" data-intro>${h.specs.map((s) => `<div class="specs__row"><dt class="label">${esc(s.label)}</dt><dd>${s.values.map((v) => `<span class="specs__line">${esc(v)}</span>`).join("")}</dd></div>`).join("")}</dl>
-        <div class="hero__frame" data-hero-stage>${heroPoster(h.poster)}</div>
-        <p class="hero__credit">${creditHTML(h.poster.credit)}</p>
-      </div>
-    </section>
-
-    <section class="section" id="projects" aria-labelledby="projects-title">
-      ${head(site.projects, "projects-title")}
-      <ol class="project-list">${projects.map((p, i) => projectHTML(p, i, assets)).join("")}</ol>
-    </section>
-
-    <section class="section" id="next" aria-labelledby="next-title">
-      ${head(site.next, "next-title")}
-      <div class="container grid"><ul class="next-list">${site.next.cards.map((c) => `<li class="next-card" data-reveal><p class="label next-card__tag">${esc(c.tag)}${c.date ? ` / ${esc(c.date)}` : ""}</p><h3 class="next-card__title">${esc(c.title)}</h3>${c.text ? `<p class="next-card__text">${txt(c.text)}</p>` : ""}</li>`).join("")}</ul></div>
-    </section>
-
-    <section class="section" id="about" aria-labelledby="about-title">
-      ${head(site.about, "about-title")}
-      <div class="container grid"><dl class="rows" data-reveal>${site.about.rows.map((r) => `<div class="rows__row"><dt class="label">${esc(r.label)}</dt><dd>${r.items.length > 3 ? `<ul class="chips">${r.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : r.items.map((x) => `<p>${txt(x)}</p>`).join("")}</dd></div>`).join("")}</dl></div>
-    </section>
-
-    <section class="section" id="contact" aria-labelledby="contact-title">
-      ${head(site.contact, "contact-title")}
-      <div class="container grid"><dl class="rows" data-reveal>${site.contact.rows.map((r) => `<div class="rows__row"><dt class="label">${esc(r.label)}</dt><dd><a class="link" href="${esc(r.href)}"${r.external ? ' target="_blank" rel="noopener"' : ""}><span class="visually-hidden">${esc(r.label)}: </span>${esc(r.text)}${r.external ? ` <span aria-hidden="true">↗</span>${NEW_TAB}` : ""}</a></dd></div>`).join("")}</dl></div>
-    </section>
-  </main>
-  <footer class="site-footer">
-    <div class="container site-footer__inner">
-      <p>${esc(site.footer.left)}</p>
-      <p>${esc(site.footer.right)} · <a class="link" href="${esc(site.footer.sourceHref)}" target="_blank" rel="noopener">${esc(site.footer.sourceLabel)} <span aria-hidden="true">↗</span>${NEW_TAB}</a></p>
-    </div>
-  </footer>`;
+  // "/index.html" -> home, "/about/index.html" -> about, "/work/<slug>/index.html" -> project.
+  function pageOf(path, projects) {
+    const p = (path || "/index.html").replace(/\\/g, "/").replace(/^.*?(\/(?:about|connect|work)\/|\/index\.html$)/, "$1");
+    if (p.startsWith("/about/")) return { kind: "about", path: "about/" };
+    if (p.startsWith("/connect/")) return { kind: "connect", path: "connect/" };
+    const m = p.match(/^\/work\/([^/]+)\//);
+    if (m) {
+      const i = projects.findIndex((x) => x.slug === m[1]);
+      if (i < 0) throw new Error(`work/${m[1]}/index.html has no project in content/projects.json`);
+      return { kind: "project", path: `work/${m[1]}/`, project: projects[i], index: i };
+    }
+    return { kind: "home", path: "" };
   }
 
   return {
@@ -365,15 +541,26 @@ export default function sitePlugin() {
         assets.flight = existsSync(resolve(root, "content/usli-flight.json")) ? read("content/usli-flight.json") : null;
         const schematic = resolve(root, "images", USLI_SLUG, "usli-schematic.svg");
         assets.schematic = existsSync(schematic) ? readFileSync(schematic, "utf8") : null;
+        const page = pageOf(ctx.path || ctx.filename, projects);
+
+        let main, title = site.title, description = site.description;
+        if (page.kind === "home") main = homeHTML(site, projects, assets, mediaMeta);
+        else if (page.kind === "about") { main = aboutHTML(site); title = `About · ${site.name}`; }
+        else if (page.kind === "connect") { main = connectHTML(site); title = `Connect · ${site.name}`; description = site.connect.lede; }
+        else { main = projectPageHTML(page.project, page.index, projects, site, assets, mediaMeta[page.project.slug]); title = `${page.project.title} · ${site.name}`; description = page.project.oneLiner; }
+
         // The sans face draws every heading and the first paint, so it is fetched with the CSS instead of after it.
         const font = Object.keys(ctx.bundle || {}).find((f) => /archivo-latin-wght-normal.*\.woff2$/.test(f));
         const preload = font ? `<link rel="preload" href="${url(font)}" as="font" type="font/woff2" crossorigin>` : "";
+        const ld = page.kind === "home" ? `<script type="application/ld+json">${personLD(site)}</script>` : "";
         return html
-          .replace("<!--HEAD_EXTRA-->", `${preload}<script type="application/ld+json">${personLD(site)}</script>`)
-          .replace(/%TITLE%/g, esc(site.title))
-          .replace(/%DESCRIPTION%/g, esc(site.description))
-          .replace(/%OG_DESCRIPTION%/g, esc(site.ogDescription))
-          .replace("<!--SITE_BODY-->", bodyHTML(site, projects, assets));
+          .replace("<!--HEAD_EXTRA-->", `${preload}${ld}`)
+          .replace(/%TITLE%/g, esc(title))
+          .replace(/%DESCRIPTION%/g, esc(description))
+          .replace(/%OG_DESCRIPTION%/g, esc(page.kind === "home" ? site.ogDescription : description))
+          .replace(/%CANONICAL%/g, esc(site.url + page.path))
+          .replace(/%BASE%/g, base)
+          .replace("<!--SITE_BODY-->", `${header(site, page)}${main}\n  ${footer(site)}`);
       },
     },
     // Rebuild the page when content or asset folders change.

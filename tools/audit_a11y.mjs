@@ -187,7 +187,9 @@ try {
     // ---- Hero text over the live canvas (plume glow can sit behind the copy) ----
     // Hide the hero text, screenshot, and read the pixels where each text line was. The worst case
     // is the brightest 2 percent of those pixels (a moving plume peaks above the average).
-    for (const where of ["top of page", "hero bottom"]) {
+    // Only the home page has the hero; other pages skip this part.
+    const hasHero = await evaluate(`!!document.querySelector(".hero__credit")`);
+    for (const where of hasHero ? ["top of page", "hero bottom"] : []) {
     await evaluate(where === "top of page" ? "window.scrollTo(0, 0)" : `window.scrollTo(0, Math.max(0, document.querySelector(".hero__credit").getBoundingClientRect().bottom + scrollY - innerHeight + 16))`);
     await sleep(800);
     const lines = await evaluate(`(() => {

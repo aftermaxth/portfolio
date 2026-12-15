@@ -1,7 +1,7 @@
 # PROJECT_CONTEXT
 
 Always-current truth. Edit in place. History lives in BUILD_LOG.md.
-Last updated: 2026-12-14 (USLI card layout live via PR #8; site-wide polish pass from the ui-skills catalog, branch ui-skills-polish, merged on Charles's word)
+Last updated: 2026-12-14 (v3 pages on branch v3-pages, not committed; before that: USLI card layout live via PR #8; site-wide polish pass from the ui-skills catalog, branch ui-skills-polish, merged on Charles's word)
 
 ## Goal
 Rebuild Charles Thorn's portfolio so it stops reading as vibe coded: solid color, real depth, restrained motion, a real-time 3D hero engine (Phase B), pinned 3D viewers for projects with models. Owner: mechanical engineering at Stevens, seeking Summer 2027 internships (propulsion, thermal, structures, vehicle systems). Long-term goal: engine design for supersonic flight.
@@ -9,6 +9,7 @@ Interaction references (pattern only, never copy code, copy or layout): chadjfra
 
 ## Where things are
 - Repo (local): C:\Users\thorn\Downloads\portfolio2 (origin https://github.com/aftermaxth/portfolio). `redesign` was merged to main through PR #1 on 2026-11-02 (merge commit). Never push to main directly; use a branch and a PR.
+- Pages (v3): / (home, work index), /work/<slug>/, /about/, /connect/. Shells: index.html copied by tools/make_pages.mjs (run it after adding a project).
 - Live: https://aftermaxth.github.io/portfolio/ , published 2026-11-02 20:54 UTC. Pages source is GitHub Actions (switched by me on Charles's go-ahead); .github/workflows/pages.yml deploys dist/ on every push to main and on manual run.
 - Content source of truth: C:\Users\thorn\toDO\Portfolio Source Material.md (do not reread in full; tools/extract_source.mjs reads it). Raw backups for cross-check only: same folder (Brain Dump - Oct 29.txt etc.), `Claude outputs\Charles_Thorn_Resume_Mechanical.docx`.
 - Model sources: C:\Users\thorn\toDO\portfolio_update\solidworks_files (engr_111 plant, engr_122 robot; STEP + per-part STL, mm, shared assembly coords). Kept OUT of the repo (STEP up to 61 MB). Only compressed GLBs are committed.
@@ -26,6 +27,9 @@ Vite 8 (base '/portfolio/'), three 0.187 (lazy chunk), gsap 3.15 + ScrollTrigger
 ## Decisions (with reasons)
 | Decision | Reason |
 |---|---|
+| v3 pages (2026-12-14, branch v3-pages): home is a work index (featured NASA card + one row per project), each project has its own case study page at work/<slug>/ with the whole write-up open, plus about/ and connect/ pages. Same tokens, fonts, hero engine. Display type capped at 6rem, measure 68ch, no numbered kickers, no scroll-spy | Charles, chat 2026-12-14: critique first, then use Impeccable to organize and show off projects better, better connect page, another spot for about, no big color shifts or animations |
+| Real photos from OneDrive videos/ are prepared by tools/build_photos.mjs (crops listed there), natural aspect ratios in galleries | The critique: poorly cropped photos and no new information |
+| Team photos (launch team, PDR team, poster) are on the NASA page on the branch only | Charles's copy bank says get the team's OK before posting rocket media; confirm before merge |
 | ui-skills pass (2026-12-14, branch ui-skills-polish). Skills are guidance only: Charles's decisions win over them (no Tailwind, Motion or other new dependency, no shadows or gradients, no em dashes, content stays verbatim) | Charles: "improve the portfolio website with all of these npx ui-skills", chat 2026-12-14. The catalog has 887 skills, many for other stacks or contradicting each other, so the ones that fit a static portfolio were used (list in BUILD_LOG) |
 | No numbered section labels ("01 / Intro", "04 / About"); only projects are numbered | They repeated the heading under them and the page counted 01, 02, then 01 to 06, then 03 |
 | Hero: specs sit under the buttons as label and value rows, "Seeking: Summer 2027 internship" first; model credit bottom right of the engine zone | At 1440x900 the internship line was below the fold (y 892), now y 653 |
