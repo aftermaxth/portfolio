@@ -22,7 +22,8 @@
   --text-lede: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
   --text-h3: clamp(1.75rem, 1.2rem + 2.3vw, 3.25rem); /* one clear step under h2 */
   --text-h2: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem);
-  --text-h1: clamp(3.5rem, 1rem + 12vw, 11rem);
+  --text-h1: clamp(3rem, 1.2rem + 6.4vw, 6rem); /* display cap 6rem: the name introduces the work, it does not replace it */
+  --text-h4: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);
 
   /* Space: 8px scale */
   --sp-1: 0.5rem;
@@ -41,7 +42,7 @@
   --col-gap: var(--sp-2);
   --header-h: 4rem;
   --tap: 2.75rem;
-  --measure: 62ch;
+  --measure: 68ch;
   --radius: 2px;
 
   /* Motion: one curve, three durations (read by js/motion.js too) */

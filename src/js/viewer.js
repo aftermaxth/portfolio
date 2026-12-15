@@ -53,7 +53,8 @@ export async function createViewer(root) {
       bottom: -size.y / 2 - size.y * 0.002,
       height: size.y * 0.5,
     });
-    holder.userData.radius = size.length() / 2;
+    // model.frame (media.json) tightens the fit for flat, wide models such as an aircraft, whose bounding sphere is mostly air.
+    holder.userData.radius = (size.length() / 2) * (model.frame || 1);
     cache.set(model.id, holder);
     return holder;
   };

@@ -1,6 +1,17 @@
 {
   "nasa-student-launch": {
     "order": [
+      "avionics-bay.webp",
+      "soldering.webp",
+      "subscale-airframe.webp",
+      "coupler-fit.webp",
+      "launch-day-van.webp",
+      "liftoff.mp4",
+      "ascent.mp4",
+      "launch-team.webp",
+      "pdr-presentation.webp",
+      "pdr-team.webp",
+      "poster.webp",
       "scene-1-pad.webp",
       "scene-2-apogee.webp",
       "scene-3-600ft.webp",
@@ -22,27 +33,138 @@
       "scene-4-landing.webp": {
         "alt": "Landing on the grey sheet: the payload and nosecone lie beside the flattened payload parachute, and the booster touches down under the main parachute.",
         "caption": "Landing"
+      },
+      "avionics-bay.webp": {
+        "alt": "Hands holding the rocket avionics bay: a sled with a blue altimeter board, wiring and orange printed mounts between two round bulkheads.",
+        "caption": "The avionics bay I designed and built"
+      },
+      "soldering.webp": {
+        "alt": "Charles at a workbench soldering a small circuit board, with a drill, wire and tools around him.",
+        "caption": "Soldering at the bench"
+      },
+      "subscale-airframe.webp": {
+        "alt": "The subscale rocket standing upright on a shop bench: a long body tube with its nosecone and a shorter tube beside it.",
+        "caption": "The subscale airframe in the shop"
+      },
+      "coupler-fit.webp": {
+        "alt": "Looking down at a coupler tube held over a bench, with a rotary tool kit and sanding supplies beside it.",
+        "caption": "Fitting a coupler"
+      },
+      "launch-day-van.webp": {
+        "alt": "Rocket sections and parts loaded in the back of a minivan parked on a grass field.",
+        "caption": "Packed for launch day"
+      },
+      "launch-team.webp": {
+        "alt": "About a dozen team members on a grass field, several holding the subscale rocket level between them.",
+        "caption": "The team with the subscale on launch day"
+      },
+      "pdr-presentation.webp": {
+        "alt": "Charles in a shirt and tie pointing at a recovery design slide on a wall screen.",
+        "caption": "Presenting recovery at PDR, Nov 12"
+      },
+      "pdr-team.webp": {
+        "alt": "The team standing behind a table in a conference room, in front of a Stevens Rocketry title slide.",
+        "caption": "The team on PDR day"
+      },
+      "poster.webp": {
+        "alt": "Charles and a teammate standing on either side of a NASA USLI Project HALO poster on an easel.",
+        "caption": "Project HALO poster"
+      },
+      "liftoff.mp4": {
+        "width": 1080,
+        "height": 1920,
+        "caption": "Liftoff",
+        "alt": "Phone video from the launch field: a rocket lifts off the pad and climbs on a smoke trail."
+      },
+      "ascent.mp4": {
+        "width": 1080,
+        "height": 1920,
+        "caption": "Ascent",
+        "alt": "Phone video of a rocket climbing into an overcast sky until it is a speck."
       }
-    }
+    },
+    "lead": [
+      "avionics-bay.webp",
+      "soldering.webp",
+      "subscale-airframe.webp",
+      "coupler-fit.webp"
+    ],
+    "groups": [
+      {
+        "heading": "Launch day",
+        "files": [
+          "launch-day-van.webp",
+          "liftoff.mp4",
+          "ascent.mp4",
+          "launch-team.webp"
+        ]
+      },
+      {
+        "heading": "Design review",
+        "files": [
+          "pdr-presentation.webp",
+          "pdr-team.webp",
+          "poster.webp"
+        ]
+      }
+    ],
+    "photosHeading": "From the build and launch"
   },
   "robot-arena": {
     "order": [
-      "robot-housing.webp",
-      "robot-assembly.webp",
-      "robot-build.webp"
+      "final-cad.webp",
+      "exploded.webp",
+      "side-view.webp",
+      "design-1.webp",
+      "design-2.webp",
+      "design-3.webp",
+      "run-overhead.mp4",
+      "robot-build.webp",
+      "perfboard.webp",
+      "arena.webp"
     ],
     "files": {
+      "final-cad.webp": {
+        "caption": "Final assembly in SolidWorks",
+        "alt": "SolidWorks render of the finished robot: tracked base, three ultrasonic sensors across the front, control boards on the printed towers and the ArUco marker frame on top."
+      },
+      "exploded.webp": {
+        "caption": "Exploded view",
+        "alt": "Exploded SolidWorks view of the robot, separating the tracked base, the printed housing, the sensors and the boards above it."
+      },
+      "side-view.webp": {
+        "caption": "Side view",
+        "alt": "Side view render of the robot showing the board stack on the printed housing above the tracks."
+      },
+      "design-1.webp": {
+        "caption": "Design 1: no mounts for the side sensors, misaligned screen holes",
+        "alt": "Render of the first printed housing: a flat base with a front panel cut for two sensors and short posts."
+      },
+      "design-2.webp": {
+        "caption": "Design 2: thin towers snapped under repeated use, no ArUco holder",
+        "alt": "Render of the second housing, with tall thin towers rising from the base."
+      },
+      "design-3.webp": {
+        "caption": "Design 3: strong towers, mounts for 3 sensors and the ArUco marker, an on/off switch",
+        "alt": "Render of the third housing, with thicker towers and added sensor and marker mounts."
+      },
+      "run-overhead.mp4": {
+        "caption": "A run on the overhead tracking camera",
+        "alt": "Screen recording of the overhead arena camera tracking the robot as it drives between checkpoints.",
+        "width": 1280,
+        "height": 720
+      },
       "robot-build.webp": {
-        "alt": "The finished robot on a lab bench: tracked drive base, ultrasonic sensors, and the 3D-printed frame carrying the control boards.",
-        "caption": "Competition robot, final build"
+        "caption": "Competition robot, final build",
+        "alt": "The finished robot on a lab bench: tracked drive base, ultrasonic sensors, and the 3D-printed frame carrying the control boards."
       },
-      "robot-housing.webp": {
-        "alt": "SolidWorks model of the printed chassis frame: vertical column posts, angled braces, and two circular lightening cutouts through the front sensor panel.",
-        "caption": "Main housing, SolidWorks model"
+      "perfboard.webp": {
+        "caption": "Hand-soldered perfboard",
+        "alt": "A hand holding a green perfboard with soldered jumper wires and an ultrasonic sensor attached."
       },
-      "robot-assembly.webp": {
-        "alt": "Full robot assembly in SolidWorks: five ultrasonic sensors across the front, control boards on the vertical columns, and the ArUco marker panel raised above them.",
-        "caption": "Sensor array and raised ArUco marker panel"
+      "arena.webp": {
+        "caption": "The competition arena",
+        "alt": "Overhead photo of the white competition arena with a red border, obstacles and the target."
       }
     },
     "models": {
@@ -52,7 +174,36 @@
       "assembly": {
         "label": "Assembly"
       }
-    }
+    },
+    "cover": "robot-build.webp",
+    "groups": [
+      {
+        "heading": "Three housing designs",
+        "files": [
+          "design-1.webp",
+          "design-2.webp",
+          "design-3.webp"
+        ]
+      },
+      {
+        "heading": "Final design",
+        "files": [
+          "final-cad.webp",
+          "exploded.webp",
+          "side-view.webp"
+        ]
+      },
+      {
+        "heading": "Build and runs",
+        "files": [
+          "run-overhead.mp4",
+          "robot-build.webp",
+          "perfboard.webp",
+          "arena.webp"
+        ]
+      }
+    ],
+    "photosHeading": "Designs, build and runs"
   },
   "plant-watering": {
     "order": [
@@ -73,7 +224,8 @@
       "model": {
         "label": "Enclosure"
       }
-    }
+    },
+    "cover": "plant-final.webp"
   },
   "training-hub-v2": {
     "order": [
@@ -93,6 +245,16 @@
         "alt": "Screen recording of the athlete view, which sees only its own rows and can log against a workout but not change it.",
         "caption": "Athlete view"
       }
-    }
+    },
+    "cover": "athlete-demo.webp"
+  },
+  "sae-aero-design": {
+    "models": {
+      "model": {
+        "label": "Aircraft",
+        "frame": 0.62
+      }
+    },
+    "viewerNote": "The full micro-class aircraft from the team’s master assembly: balsa and plywood structure, carbon rods and spars, motor and prop. Fasteners and servos are left out. I designed the forward fuselage at the nose."
   }
 }

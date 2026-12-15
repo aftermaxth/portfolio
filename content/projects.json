@@ -5,20 +5,21 @@
       "title": "NASA University Student Launch Initiative",
       "kicker": "USLI",
       "sourceTitle": "NASA University Student Launch Initiative (USLI)",
-      "role": "Safety Officer (Cross-Team), Vehicle Team, Recovery Subgroup",
+      "role": "Safety Team Co-Lead (since Nov 12, 2026; previously Safety Officer), Vehicle Team, Recovery Subgroup",
       "org": "Stevens",
       "timeline": "Sep 2026 to Present",
       "tools": [
         "OpenRocket",
         "SolidWorks"
       ],
-      "oneLiner": "I owned the ejection charge R&D for our two-stage recovery system and ran safety analysis across every subteam on the rocket.",
+      "oneLiner": "I built the recovery avionics bay and ejection charges for our dual-deployment rocket and co-lead its safety team. Our subscale flew stable, and its recovery system worked.",
       "numbers": [
-        "2-stage deployment",
-        "20% safety factor on backups",
-        "backups fire 1 s after main",
-        "2-person recovery subteam",
-        "3-person safety team"
+        "Subscale flew stable",
+        "Airframe held under real flight loads",
+        "0 construction faults",
+        "0 safety incidents",
+        "147 page PDR",
+        "dual-deployment recovery"
       ],
       "sections": [
         {
@@ -30,10 +31,42 @@
           "inCard": false
         },
         {
+          "heading": "Subscale: the airframe",
+          "source": "Subscale: the airframe",
+          "paragraphs": [
+            "Our subscale launch was the first time my work had to hold up in the air. I led the sanding, tube fitting and finishing on the airframe after it was epoxied and assembled. I sanded the couplers until they had the right amount of friction, because that fit decides whether sections stay together on the way up and still separate when the charge fires. I added edges to the fins and chamfered the epoxy where they meet the body. The rocket flew stable, and we found zero construction faults."
+          ],
+          "inCard": false
+        },
+        {
+          "heading": "Recovery: the avionics bay",
+          "source": "Recovery: the avionics bay",
+          "paragraphs": [
+            "On a recovery subgroup of two, I led the ejection charge R&D and the design and build of the avionics bay. The bay holds the altimeter, battery and switch, and the altimeter fires e-matches in the charge wells to deploy the parachutes. This job was less SolidWorks and more problem solving, soldering and circuit building. On the subscale launch, the recovery system worked."
+          ],
+          "inCard": false
+        },
+        {
           "heading": "Recovery: ejection charges",
           "source": "Recovery: ejection charges",
           "paragraphs": [
-            "The rocket uses a two-stage dual-deployment recovery system, and it also has to eject a payload successfully, all within competition rules. My job was making the charges do that. I calculated the charge needed for each stage, worked out how the barometers trigger each charge event, and sized backup charges with a 20% safety factor that fire 1 second after the main. Charge placement could not be designed in isolation, so I worked cross-team with the payload team and the vehicle team until the placement and use of each charge fit the rocket as a whole. I also worked on the shock cords and supported recovery testing of shock cords, drogue and main parachutes, and modeled decouplers and bulkheads in SolidWorks for the final launch vehicle assembly."
+            "The rocket uses a dual-deployment recovery system, and it also has to eject a payload successfully, all within competition rules. My job was making the charges do that. I calculated the charge needed for each stage, worked out how the barometers trigger each charge event, and sized backup charges with a 20% safety factor that fire 1 second after the main. Charge placement could not be designed in isolation, so I worked cross-team with the payload team and the vehicle team until the placement and use of each charge fit the rocket as a whole. I also worked on the shock cords and supported recovery testing of shock cords, drogue and main parachutes, and modeled decouplers and bulkheads in SolidWorks for the final launch vehicle assembly."
+          ],
+          "inCard": false
+        },
+        {
+          "heading": "Where two teams met",
+          "source": "Where two teams met",
+          "paragraphs": [
+            "While confirming that the payload could actually separate, I found that the payload team's design hadn't accounted for decisions the vehicle team had already made. The problem sat where the two teams' work met, which was also where my ejection charges had to work. I mediated between the two teams until the design worked with the ejection charges, and the conflict was avoided."
+          ],
+          "inCard": false
+        },
+        {
+          "heading": "Safety Team Co-Lead",
+          "source": "Safety Team Co-Lead",
+          "paragraphs": [
+            "I co-lead our safety team, and I'm the only underclassman on it. Week to week the job is making people safer in practice, which means teaching PPE and the right steps for each manufacturing process as much as writing FMEA tables for reviews. I held safety meetings on shop practices before we started building, and we finished subscale construction with zero incidents."
           ],
           "inCard": false
         },
@@ -49,7 +82,7 @@
           "heading": "PDR report",
           "source": "PDR report",
           "paragraphs": [
-            "I wrote my sections of the Preliminary Design Review and led writing the recovery section, listing every recovery component and every possible failure mode for each one."
+            "I wrote my sections of the Preliminary Design Review and led writing the recovery section, listing every recovery component and every possible failure mode for each one. The report came to 147 pages. I was also the final editor on several subteams' FMEA tables, deciding what stayed in the report and what came out. On Nov 12 we presented to NASA engineers. It was my first high-stakes presentation, and it went well, including when my methods were questioned."
           ],
           "inCard": false
         },
@@ -98,7 +131,15 @@
           "heading": "The redesigns",
           "source": "The redesigns (hard-project version)",
           "paragraphs": [
-            "Then the requirements kept moving. The next meeting, the body we were modifying had changed a lot and we redid it. After that I was told the frame was shifting from vertical frames with horizontal longerons to horizontal frames with vertical longerons, and the electronics bay was removed, leaving a front, main, and back section. A week later the switch was reversed, and I was redirected to just the front section with less direction than before. The nose tapers in and down, and getting that geometry to exist as a 3D solid required shapes that could not be laser cut, which took many hours to work through. The measurements changed again as the deadline got close, and the team went with a quicker version from other members. I carefully brought that design up to the level of the more organized version I had built and finished a day before the due date."
+            "Then the requirements kept moving. The next meeting, the body we were modifying had changed a lot and we redid it. After that I was told the frame was shifting from vertical frames with horizontal longerons to horizontal frames with vertical longerons, and the electronics bay was removed, leaving a front, main, and back section. A week later the switch was reversed, and I was redirected to just the front section with less direction than before. The nose tapers in and down, and getting that geometry to exist as a 3D solid required shapes that could not be laser cut, which took many hours to work through. The measurements changed again as the deadline got close, and I finished a day before the due date."
+          ],
+          "inCard": false
+        },
+        {
+          "heading": "Analysis: FEA",
+          "source": "Analysis: FEA",
+          "paragraphs": [
+            "I helped run FEA in SolidWorks on the landing gear and the forward fuselage. The point was to confirm the structural designs were flightworthy and to decide how each part should be manufactured before we built it."
           ],
           "inCard": false
         },
@@ -207,6 +248,22 @@
           "inCard": true
         },
         {
+          "heading": "The hardest bug",
+          "source": "The hardest bug",
+          "paragraphs": [
+            "The hardest bug gave no error. The temperature sensor and the moisture sensor each worked alone, and neither worked with both on the breadboard. The TA and professor couldn't diagnose it. After about an hour of trying wiring combinations, we found that both sensors had to share one power supply and one ground line."
+          ],
+          "inCard": false
+        },
+        {
+          "heading": "Three enclosures",
+          "source": "Three enclosures",
+          "paragraphs": [
+            "The enclosure took three designs. The first didn't fit the 5 x 5 x 10 inch limit, and the second fit with no room for the parts. The third put the bottle in a slide-in slot at the base, moved the pump to the side, gave each board its own slot and routed wire through cutouts. It sliced at 6 hr 51 min against an 8 hr cap, and printed clean on the third attempt."
+          ],
+          "inCard": false
+        },
+        {
           "heading": "Details",
           "paragraphs": [
             "Reads soil moisture, waters on its own, and sends sensor readings over the Stevens wireless network. Waters 20 mL every 24 hours, and any time soil moisture reads under 30%. Readings go to the Stevens network every 10 minutes."
@@ -239,35 +296,16 @@
       "sections": [
         {
           "heading": "Overview",
-          "source": "chat 2026-11-03 (Charles's essay, verbatim)",
-          "provenance": "chat",
+          "source": "Overview",
           "paragraphs": [
-            "Training Hub V2 is a coaching app for other athletes, with me as the coach. It is not a personal tracker. Building a site with AI usually comes out hollow and never gets deployed anywhere real, so I designed this one first, on paper, before a line of code existed. Claude wrote the code. Nothing here is in my lane, deliberately.",
+            "Training Hub V2 is a coaching app for other athletes, with me as the coach. It is not a personal tracker. Building a site with AI usually comes out hollow and never gets deployed anywhere real, so I designed this one first, on paper, before a line of code existed. Claude wrote the code.",
             "I built it in vanilla HTML, CSS, and JavaScript with Supabase handling accounts, auth, and storage, with tables for athletes, weeks, sessions, resets, goals, races, and lift cycles. I went from never having installed Git to a working app in real use in three days."
           ],
           "inCard": false
         },
         {
-          "heading": "Why it is here",
-          "source": "Overview",
-          "paragraphs": [
-            "It shows I can pick up a new toolchain fast and ship something real people use. It also connects to running: I am a varsity cross country and track athlete at Stevens."
-          ],
-          "inCard": false
-        },
-        {
-          "heading": "Keeping my intent intact",
-          "source": "chat 2026-11-03 (Charles's essay, verbatim)",
-          "provenance": "chat",
-          "paragraphs": [
-            "Vague instructions give something that looks close and behaves wrong, so the real work was keeping my intent intact, which meant running chats in parallel. Sonnet 5 as a master chat turning my instructions into exact prompts, Haiku 4.5 to expand the fine details so they did not get lost in constant context edits, and Opus 5 in a separate chat that only ever touched code. Then back to the master chat for bugs and setup, so the expensive context stayed clean."
-          ],
-          "inCard": false
-        },
-        {
           "heading": "The hardest part",
-          "source": "chat 2026-11-03 (Charles's essay, verbatim)",
-          "provenance": "chat",
+          "source": "The hardest part",
           "paragraphs": [
             "The hardest part was the user system, because the database does not know what a coach is. It sees two accounts that both logged in, and unless I say otherwise either can reach any row. Scoping who sees what was one problem. Stopping an athlete from editing their own prescribed workout instead of just logging it was a second, separate one. Neither failure throws an error, it just quietly lets the wrong person edit the wrong thing, and most of my time went to errors like that which never announced themselves.",
             "Eventually I installed Git locally and pulled the repo onto my computer so I could actually read my index.html and the config file that points the app at Supabase. That is how I found the last bug: accounts could be created but not logged in, because index.html had the wrong API key."
@@ -276,10 +314,17 @@
         },
         {
           "heading": "What I learned",
-          "source": "chat 2026-11-03 (Charles's essay, verbatim)",
-          "provenance": "chat",
+          "source": "What I learned",
           "paragraphs": [
-            "AI is what makes serious work outside your own field possible, but only if you know exactly what you want before you start. The ceiling stops being what you can code and becomes how clearly you can describe it. Three days from never having installed Git to a working app in real use."
+            "AI is what makes serious work outside your own field possible, but only if you know exactly what you want before you start. The ceiling stops being what you can code and becomes how clearly you can describe it."
+          ],
+          "inCard": false
+        },
+        {
+          "heading": "Why it is here",
+          "source": "Why it is here",
+          "paragraphs": [
+            "It shows I can pick up a new toolchain fast and ship something real people use. It also connects to running: I am a varsity cross country and track athlete at Stevens."
           ],
           "inCard": false
         },

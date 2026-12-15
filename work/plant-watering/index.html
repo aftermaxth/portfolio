@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>%TITLE%</title>
+  <meta name="description" content="%DESCRIPTION%">
+  <link rel="canonical" href="%CANONICAL%">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Charles Thorn">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="%TITLE%">
+  <meta property="og:description" content="%OG_DESCRIPTION%">
+  <meta property="og:url" content="%CANONICAL%">
+  <meta property="og:image" content="https://aftermaxth.github.io/portfolio/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Charles Thorn, mechanical engineering portfolio, beside a 3D jet engine with a lit exhaust plume">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0a0b0d">
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <!--HEAD_EXTRA-->
+
+  <!-- Content stays visible if the script never runs: the hidden state only applies once .js is set,
+       and the failsafe class lifts it after 4 s unless the motion module cancels it. -->
+  <script>
+    document.documentElement.classList.add("js");
+    window.__revealFailsafe = setTimeout(function () { document.documentElement.classList.add("reveal-failsafe"); }, 4000);
+  </script>
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+<!--SITE_BODY-->
+</body>
+</html>

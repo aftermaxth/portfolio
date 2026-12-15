@@ -9,6 +9,20 @@ Rule since 2026-11-02 (Charles, chat): /toDo is correct and the old live site is
 - [x] MOCORE: stays as the source has it (states the leaks and the unmet 8 psi goal). Resume line ("Engineered a dual inflatable TPU bladder...") is unchanged and does not mention the leaks; source wins, logged.
 - [x] SAE: wording stays as the source has it, no names, no blame.
 
+## v3 pages (2026-12-14, branch v3-pages)
+- [ ] SAE FEA pictures: drop them in images/sae-aero-design/ (any name, .webp/.png/.jpg) and add a caption and alt per file in content/media.json under "sae-aero-design" > "files"; they show under the viewer on the next build. Nothing is reserved for them on the page now.
+- [ ] SAE viewer colors parts by file name: orange = files named CharlesT (Frame1, FramesFlat2, UFrame_1.5). Confirm that matches what you modeled.
+- [ ] Robot video IMG_4181 (95 MB, phone filming the tracking screen) needs compressing to use; IMG_7581 (the screen recording) is on the page.
+- [ ] Robot slide 9 results (40 s run with 0 collisions, 31 s in the first competition round, score 224.5) are not on the site; earlier you chose to leave 31 s off. Add them?
+- [x] Robot sensor count: the slides say 3 ultrasonic sensors; the old 5-sensor render and alt text are gone.
+- [ ] Review the branch locally (npm run build, npx vite preview), then say commit / PR / merge.
+- [ ] Team photos on the NASA page (launch team, PDR team, Project HALO poster with a teammate): your copy bank says get the team's OK first. Keep, or drop before merge?
+- [ ] Plant: "we found" the shared power and ground fix. Change to "I found" if it was you.
+- [ ] Launch video (Best Footage of Launch.MOV, 112 MB): needs compressing (ffmpeg) before it can go on the NASA page.
+- [ ] Resume PDF still says Safety Officer and lacks subscale and FEA; the site links it from four places.
+- [ ] og-image.png still shows the old hero (fine, but re-render once v3 is live).
+- [x] USLI role line: the site now shows the source wording (Safety Team Co-Lead).
+
 ## Source [bracket] items (not rendered on site; these are missing info, still open)
 - [ ] USLI role line changed in the source (noticed 2026-12-14): it now reads "Safety Team Co-Lead (since Nov 12, 2026; previously Safety Officer), Vehicle Team, Recovery Subgroup"; the site still shows "Safety Officer (Cross-Team), Vehicle Team, Recovery Subgroup". Update the site (and the resume PDF)?
 - [ ] USLI [need]: CAD renders, OpenRocket sim, team/launch photos, FMEA table screenshot
